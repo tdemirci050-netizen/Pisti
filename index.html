@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Pişti — Botlu</title>
+  <style>
+    :root {
+      --bg: #0c3b2c;
+      --panel: #134d3a;
+      --card: #ffffff;
+      --ink: #111827;
+      --red: #c81e1e;
+      --accent: #f59e0b;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #175c46, var(--bg));
+      color: #f9fafb;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px;
+      gap: 12px;
+    }
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(0,0,0,.22);
+      padding: 10px 12px;
+      border-radius: 14px;
+    }
+    .controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    select, button {
+      border: 0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    select { background: #fff; color: var(--ink); }
+    button.primary { background: var(--accent); color: #111827; }
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      text-align: center;
+    }
+    .box {
+      background: rgba(255,255,255,.08);
+      border-radius: 12px;
+      padding: 8px;
+    }
+    .box small { display: block; opacity: .75; font-size: 12px; }
+    .box strong { font-size: 18px; }
+    .zone {
+      background: rgba(0,0,0,.18);
+      border-radius: 16px;
+      padding: 12px;
+      min-height: 112px;
+    }
+    .zone-title { font-size: 12px; opacity: .8; margin-bottom: 8px; }
+    .cards { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .card {
+      width: 64px;
+      height: 92px;
+      border-radius: 10px;
+      background: var(--card);
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 7px;
+      font-weight: 800;
+      box-shadow: 0 6px 14px rgba(0,0,0,.28);
+      border: 2px solid transparent;
+    }
+    .card.red { color: var(--red); }
+    .card.back {
+      background: repeating-linear-gradient(45deg, #1d4ed8, #1d4ed8 6px, #1e3a8a 6px, #1e3a8a 12px);
+      border-color: rgba(255,255,255,.45);
+    }
+    button.card-btn {
+      padding: 0;
+      background: transparent;
+    }
+    button.card-btn:active .card { transform: translateY(-6px); border-color: var(--accent); }
+    .status {
+      background: rgba(255,255,255,.12);
+      border-left: 4px solid var(--accent);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    .footer-note { font-size: 12px; opacity: .7; text-align: center; margin-top: auto; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <strong>Pişti</strong>
+    <div class="controls">
+      <select id="difficulty" aria-label="Zorluk">
+        <option value="easy">Kolay</option>
+        <option value="medium" selected>Orta</option>
+        <option value="hard">Zor</option>
+      </select>
+      <button class="primary" id="newGame">Yeni Oyun</button>
+    </div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="box"><small>Sen</small><strong id="pScore">0</strong></div>
+    <div class="box"><small>Deste</small><strong id="deckCount">0</strong></div>
+    <div class="box"><small>Bot</small><strong id="bScore">0</strong></div>
+  </div>
+
+  <div class="zone">
+    <div class="zone-title">Bot Eli (<span id="bCount">0</span>)</div>
+    <div class="cards" id="botHand"></div>
+  </div>
+
+  <div class="zone">
+    <div class="zone-title">Yer</div>
+    <div class="cards" id="tableCards"></div>
+  </div>
+
+  <div class="status" id="status">Oyun başlıyor...</div>
+
+  <div class="zone">
+    <div class="zone-title">Senin Elin</div>
+    <div class="cards" id="playerHand"></div>
+  </div>
+
+  <div class="footer-note">Pişti +10 • ♣2 (+2) • ♦10 (+3) • A/J (+1) • Kart Fazlası (+3)</div>
+
+  <script>
+    const SUITS = ["♠", "♥", "♦", "♣"];
+    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+    let state = {};
+
+    function createDeck() {
+      const deck = [];
+      for (const s of SUITS) for (const r of RANKS) deck.push({ s, r });
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function cardValue(c) {
+      if (c.s === "♣" && c.r === "2") return 2;
+      if (c.s === "♦" && c.r === "10") return 3;
+      if (c.r === "A" || c.r === "J") return 1;
+      return 0;
+    }
+
+    function pilePoints(cards) {
+      return cards.reduce((sum, c) => sum + cardValue(c), 0);
+    }
+
+    function isRed(suit) {
+      return suit === "♥" || suit === "♦";
+    }
+
+    function canCapture(card, top) {
+      if (!top) return false;
+      return card.r === "J" || card.r === top.r;
+    }
+
+    function startGame() {
+      const deck = createDeck();
+      const table = deck.splice(0, 4);
+      const playerHand = deck.splice(0, 4);
+      const botHand = deck.splice(0, 4);
+      state = {
+        deck,
+        table,
+        playerHand,
+        botHand,
+        playerCaptured: [],
+        botCaptured: [],
+        playerPisti: 0,
+        botPisti: 0,
+        lastCapturer: null,
+        turn: "player",
+        gameOver: false,
+        message: "Sıra sende. Bir kart seç."
+      };
+      render();
+    }
+
+    function applyPlay(card, actor) {
+      const top = state.table[state.table.length - 1];
+      const wasSingle = state.table.length === 1;
+      state.table.push(card);
+
+      if (canCapture(card, top)) {
+        const taken = state.table.splice(0, state.table.length);
+        let pistiText = "";
+        if (wasSingle && card.r !== "J") {
+          if (actor === "player") state.playerPisti += 1;
+          else state.botPisti += 1;
+          pistiText = " — PİŞTİ! (+10)";
+        }
+        if (actor === "player") {
+          state.playerCaptured.push(...taken);
+          state.lastCapturer = "player";
+          state.message = `Yeri aldın (${taken.length} kart)${pistiText}.`;
+        } else {
+          state.botCaptured.push(...taken);
+          state.lastCapturer = "bot";
+          state.message = `Bot yeri aldı (${taken.length} kart)${pistiText}.`;
+        }
+      } else {
+        state.message = actor === "player"
+          ? `${card.r}${card.s} attın. Sıra botta.`
+          : `Bot ${card.r}${card.s} attı. Sıra sende.`;
+      }
+    }
+
+    function chooseBotCard(hand, table, diff) {
+      const top = table[table.length - 1];
+      if (diff === "easy") {
+        return hand[Math.floor(Math.random() * hand.length)];
+      }
+
+      const capturing = hand.filter(c => canCapture(c, top));
+      const nonJCaptures = capturing.filter(c => c.r !== "J");
+
+      if (diff === "medium") {
+        if (nonJCaptures.length) return nonJCaptures[0];
+        if (capturing.length && table.length >= 2) return capturing[0];
+        const sorted = [...hand].sort((a, b) => cardValue(a) - cardValue(b));
+        return sorted[0];
+      }
+
+      // Zor seviye: Pişti, puanlı deste ve J tasarrufu
+      if (table.length === 1 && nonJCaptures.length) {
+        return nonJCaptures[0];
+      }
+      if (capturing.length) {
+        const currentPilePts = pilePoints(table);
+        if (nonJCaptures.length) {
+          return nonJCaptures.sort((a, b) => cardValue(b) - cardValue(a))[0];
+        }
+        if (currentPilePts >= 3 || table.length >= 4) {
+          return capturing[0];
+        }
+      }
+      const nonJ = hand.filter(c => c.r !== "J");
+      const pool = nonJ.length ? nonJ : hand;
+      return [...pool].sort((a, b) => {
+        const scoreA = cardValue(a) + (a.r === "A" ? 2 : 0);
+        const scoreB = cardValue(b) + (b.r === "A" ? 2 : 0);
+        return scoreA - scoreB;
+      })[0];
+    }
+
+    function dealIfEmpty() {
+      if (state.playerHand.length === 0 && state.botHand.length === 0) {
+        if (state.deck.length >= 8) {
+          state.playerHand = state.deck.splice(0, 4);
+          state.botHand = state.deck.splice(0, 4);
+          return true;
+        }
+        if (state.table.length > 0 && state.lastCapturer) {
+          if (state.lastCapturer === "player") state.playerCaptured.push(...state.table);
+          else state.botCaptured.push(...state.table);
+          state.table = [];
+        }
+        state.gameOver = true;
+        return false;
+      }
+      return true;
+    }
+
+    function computeScores() {
+      let p = pilePoints(state.playerCaptured) + state.playerPisti * 10;
+      let b = pilePoints(state.botCaptured) + state.botPisti * 10;
+      let bonusNote = "";
+      if (state.playerCaptured.length > state.botCaptured.length) {
+        p += 3;
+        bonusNote = "Kart fazlası sende (+3).";
+      } else if (state.botCaptured.length > state.playerCaptured.length) {
+        b += 3;
+        bonusNote = "Kart fazlası botta (+3).";
+      } else {
+        bonusNote = "Kart sayısı eşit.";
+      }
+      return { p, b, bonusNote };
+    }
+
+    function playerPlay(index) {
+      if (state.gameOver || state.turn !== "player") return;
+      const [card] = state.playerHand.splice(index, 1);
+      applyPlay(card, "player");
+      state.turn = "bot";
+      render();
+
+      setTimeout(() => {
+        if (state.gameOver) return;
+        if (state.botHand.length === 0 && !dealIfEmpty()) {
+          finishGame();
+          return;
+        }
+        const diff = document.getElementById("difficulty").value;
+        const botCard = chooseBotCard(state.botHand, state.table, diff);
+        const bIdx = state.botHand.indexOf(botCard);
+        state.botHand.splice(bIdx, 1);
+        applyPlay(botCard, "bot");
+
+        if (!dealIfEmpty()) {
+          finishGame();
+          return;
+        }
+        state.turn = "player";
+        render();
+      }, 450);
+    }
+
+    function finishGame() {
+      const { p, b, bonusNote } = computeScores();
+      const winner = p > b ? "Kazandın!" : b > p ? "Bot kazandı!" : "Berabere!";
+      state.message = `Oyun bitti — ${winner} ${bonusNote} (Sen: ${p}, Bot: ${b})`;
+      render(p, b);
+    }
+
+    function cardEl(c) {
+      const d = document.createElement("div");
+      d.className = `card ${isRed(c.s) ? "red" : ""}`;
+      d.innerHTML = `<span>${c.r}${c.s}</span><span style="align-self:flex-end">${c.s}</span>`;
+      return d;
+    }
+
+    function render(finalP = null, finalB = null) {
+      const scores = computeScores();
+      document.getElementById("pScore").textContent = finalP ?? scores.p;
+      document.getElementById("bScore").textContent = finalB ?? scores.b;
+      document.getElementById("deckCount").textContent = state.deck.length;
+      document.getElementById("bCount").textContent = state.botHand.length;
+      document.getElementById("status").textContent = state.message;
+
+      const botEl = document.getElementById("botHand");
+      botEl.innerHTML = "";
+      state.botHand.forEach(() => {
+        const back = document.createElement("div");
+        back.className = "card back";
+        botEl.appendChild(back);
+      });
+
+      const tableEl = document.getElementById("tableCards");
+      tableEl.innerHTML = "";
+      state.table.slice(-6).forEach(c => tableEl.appendChild(cardEl(c)));
+
+      const pEl = document.getElementById("playerHand");
+      pEl.innerHTML = "";
+      state.playerHand.forEach((c, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "card-btn";
+        btn.disabled = state.gameOver || state.turn !== "player";
+        btn.appendChild(cardEl(c));
+        btn.onclick = () => playerPlay(idx);
+        pEl.appendChild(btn);
+      });
+    }
+
+    document.getElementById("newGame").onclick = startGame;
+    startGame();
+  </script>
+</body>
+</html>
