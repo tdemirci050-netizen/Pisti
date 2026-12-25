@@ -3,361 +3,373 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta name="theme-color" content="#071d17" />
-  <title>Pişti Royale Pro — Çayına Pişti</title>
+  <meta name="theme-color" content="#0b3b2c" />
+  <title>Çayına Pişti — Club Edition</title>
   <style>
     :root {
-      --felt-1: #145a43;
-      --felt-2: #0a3125;
-      --felt-3: #051712;
-      --gold: #f5b942;
-      --gold-2: #ffe399;
-      --ink: #f8fafc;
-      --muted: #cbd5e1;
-      --red: #cf1f36;
-      --glass: rgba(8, 20, 17, 0.78);
-      --border: rgba(255, 255, 255, 0.14);
+      --bg-top: #1a6d52;
+      --bg-mid: #10533d;
+      --bg-edge: #061f17;
+      --gold: #f6c453;
+      --gold-deep: #b87b14;
+      --panel: rgba(7, 34, 26, 0.86);
+      --line: rgba(154, 235, 204, 0.24);
+      --red: #d62839;
+      --ink: #f4fbf8;
+      --muted: #b7d6ca;
     }
-    body[data-theme="velvet"] {
-      --felt-1: #1e294b;
-      --felt-2: #10172b;
-      --felt-3: #070a14;
-    }
-    body[data-theme="royal"] {
-      --felt-1: #5a1728;
-      --felt-2: #310b15;
-      --felt-3: #140408;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-edge); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; min-height: 100dvh; overflow-x: hidden; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-      color: var(--ink);
+    /* Referans benzeri arabesk çuha arka plan */
+    .bg-felt {
+      position: fixed; inset: 0; z-index: 0;
       background:
-        radial-gradient(circle at 50% 0%, rgba(245, 185, 66, 0.18), transparent 45%),
-        radial-gradient(circle at 50% 55%, var(--felt-1), var(--felt-2) 58%, var(--felt-3));
-      transition: background 0.45s ease;
+        radial-gradient(ellipse at 50% 42%, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-edge) 100%);
+    }
+    .bg-felt::before {
+      content: ""; position: absolute; inset: 0; opacity: 0.14;
+      background-image:
+        radial-gradient(circle at 20px 20px, rgba(255,255,255,0.28) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 60px 60px, rgba(246,196,83,0.35) 1.5px, transparent 1.5px);
+      background-size: 80px 80px;
+    }
+    .bg-felt::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      box-shadow: inset 0 0 110px rgba(0,0,0,0.72);
     }
 
-    #fxCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 60;
-    }
-    #flightLayer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 50;
-    }
+    #fxCanvas { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
+    #flyLayer { position: fixed; inset: 0; z-index: 60; pointer-events: none; }
 
-    .screen {
-      display: none;
-      width: 100%;
-      max-width: 600px;
-      margin: 0 auto;
-      min-height: 100dvh;
-      padding: 14px;
-      gap: 12px;
-      flex-direction: column;
+    /* Splash / Yükleme Ekranı */
+    #splash {
+      position: fixed; inset: 0; z-index: 90;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      padding: 24px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, #165e46, #061c15 78%);
+      transition: opacity .5s ease, transform .5s ease;
     }
-    .screen.active { display: flex; }
+    #splash.hide { opacity: 0; transform: scale(1.04); pointer-events: none; }
+    .splash-emblem {
+      width: 96px; height: 134px; border-radius: 16px;
+      background: linear-gradient(155deg, #169c86, #0a5c52);
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), 0 0 28px rgba(246,196,83,0.22);
+      display: grid; place-items: center;
+      animation: pulseCard 2.2s ease-in-out infinite;
+    }
+    @keyframes pulseCard { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-7px)} }
+    .splash-title { font-size: 32px; font-weight: 900; letter-spacing: -0.02em; margin: 0; color: #fff; text-shadow: 0 4px 18px rgba(0,0,0,0.5); }
+    .splash-sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .loader-bar { width: 240px; height: 8px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; border: 1px solid rgba(255,255,255,0.16); }
+    .loader-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-deep), var(--gold), #fff3c4); transition: width .2s ease; }
 
-    /* Giriş */
-    .intro { justify-content: center; align-items: center; text-align: center; gap: 16px; }
-    .tea-cup {
-      width: 78px; height: 78px; border-radius: 24px;
-      background: linear-gradient(145deg, rgba(245,185,66,0.22), rgba(255,255,255,0.06));
-      border: 1px solid rgba(245,185,66,0.45);
-      display: grid; place-items: center; font-size: 40px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
-      animation: floatCup 3.2s ease-in-out infinite;
-    }
-    @keyframes floatCup {
-      0%, 100% { transform: translateY(0) rotate(-2deg); }
-      50% { transform: translateY(-7px) rotate(2deg); }
-    }
-    .hero-title {
-      margin: 0; font-size: clamp(34px, 8.5vw, 52px); line-height: 1.03; letter-spacing: -0.03em;
-      background: linear-gradient(180deg, #ffffff 10%, var(--gold-2) 95%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .hero-sub { margin: 0; color: var(--muted); font-size: 15px; max-width: 400px; line-height: 1.5; }
-    .panel {
-      width: 100%;
-      background: var(--glass);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      border-radius: 22px;
-      padding: 16px;
-      display: grid;
-      gap: 11px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
-    }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-
-    .btn {
-      border: 0; border-radius: 14px; padding: 12px 14px;
-      font-weight: 800; font-size: 14px; cursor: pointer;
-      transition: transform .12s ease, filter .15s ease, box-shadow .2s ease;
-    }
-    .btn:active:not(:disabled) { transform: scale(0.96); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-gold {
-      background: linear-gradient(135deg, var(--gold-2), var(--gold));
-      color: #161106;
-      box-shadow: 0 10px 26px rgba(245, 185, 66, 0.32);
-    }
-    .btn-ghost {
-      background: rgba(255,255,255,0.08);
-      color: var(--ink);
-      border: 1px solid var(--border);
-    }
-    .btn-sm { padding: 8px 10px; font-size: 12.5px; border-radius: 11px; }
-
-    select, input[type="number"] {
-      width: 100%;
-      background: rgba(255,255,255,0.1);
-      color: var(--ink);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 9px 10px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    select option { background: #0c1f19; color: #fff; }
-
-    /* Üst Bar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 18px; padding: 10px 12px; backdrop-filter: blur(12px);
-    }
-    .wallet small { display: block; font-size: 11px; color: var(--muted); }
-    .wallet strong { font-size: 18px; color: var(--gold-2); }
-    .top-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-
-    .stat-box {
-      background: var(--glass); border: 1px solid var(--border);
-      border-radius: 14px; padding: 8px; text-align: center;
-    }
-    .stat-box small { display: block; font-size: 10.5px; color: var(--muted); }
-    .stat-box strong { font-size: 15px; }
-
-    /* Masa */
-    .table-felt {
-      position: relative;
-      flex: 1; min-height: 310px;
-      border-radius: 28px;
-      border: 2px solid rgba(245, 185, 66, 0.34);
-      padding: 14px;
+    /* Oyun Kabuğu */
+    .app {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto;
       display: flex; flex-direction: column; justify-content: space-between;
-      box-shadow: inset 0 0 60px rgba(0,0,0,0.55), 0 20px 44px rgba(0,0,0,0.45);
-      overflow: hidden;
+      padding: 10px 10px 12px; gap: 8px;
     }
-    .table-felt::before {
-      content: "ÇAYINA PİŞTİ";
+
+    /* Üst Oyuncu & Puan Barı */
+    .top-hud {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center;
+    }
+    .player-strip {
+      display: flex; align-items: center; gap: 9px;
+      background: linear-gradient(180deg, rgba(13,62,48,0.92), rgba(6,28,22,0.95));
+      border: 1.5px solid rgba(246,196,83,0.45); border-radius: 999px;
+      padding: 5px 12px 5px 6px; box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+    }
+    .avatar-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #2b3a4a, #0e151c);
+      border: 2px solid var(--gold); display: grid; place-items: center; font-weight: 900; font-size: 16px;
+    }
+    .lvl-tag {
+      position: absolute; bottom: -4px; left: 50%; transform: translateX(-50%);
+      background: #0b261e; border: 1px solid var(--gold); color: var(--gold);
+      font-size: 9.5px; font-weight: 900; padding: 1px 6px; border-radius: 99px; white-space: nowrap;
+    }
+    .p-meta { min-width: 0; }
+    .p-name { font-size: 12.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .p-coins { display: flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 900; color: #ffe28a; }
+    .coin-dot { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0a8, #d98a11); border: 1px solid #fff3c4; display: inline-block; }
+
+    .score-cluster {
+      display: flex; align-items: stretch; gap: 5px;
+      background: rgba(5,25,19,0.9); border: 1.5px solid rgba(154,235,204,0.3);
+      border-radius: 14px; padding: 4px 8px;
+    }
+    .sc-cell { text-align: center; min-width: 36px; }
+    .sc-cell small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; }
+    .sc-cell strong { font-size: 17px; font-weight: 900; line-height: 1.05; }
+    .bet-cell { border-left: 1px solid rgba(255,255,255,0.14); padding-left: 7px; text-align: right; }
+    .bet-cell small { display: block; font-size: 9px; color: var(--muted); }
+    .bet-cell strong { font-size: 12.5px; color: var(--gold); }
+
+    /* Orta Masa Alanı */
+    .stage {
+      position: relative; flex: 1; min-height: 0;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      padding: 6px 0;
+    }
+    .bot-zone {
+      display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 76px;
+      position: relative; width: 100%;
+    }
+    .bot-badge {
+      position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+      background: rgba(0,0,0,0.42); border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 999px; padding: 4px 9px; font-size: 11px; font-weight: 700; color: var(--muted);
+    }
+
+    /* Sol Deste Sayacı (Görseldeki 40 rozeti hissi) */
+    .deck-rail {
+      position: absolute; left: 4px; top: 52%; transform: translateY(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 15;
+    }
+    .deck-stack-btn {
+      position: relative; width: 56px; height: 80px; border: 0; background: transparent; padding: 0; cursor: pointer;
+    }
+    .deck-count-pill {
       position: absolute; inset: 0; display: grid; place-items: center;
-      font-size: clamp(24px, 7vw, 44px); font-weight: 900; letter-spacing: 0.22em;
-      color: rgba(255,255,255,0.045); pointer-events: none;
+      background: rgba(4, 24, 18, 0.72); border-radius: 10px;
+      font-size: 20px; font-weight: 900; color: #fff; text-shadow: 0 2px 8px #000;
     }
-    .table-meta {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px; z-index: 2;
-    }
-    .pill {
-      font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
-      background: rgba(0,0,0,0.38); border: 1px solid rgba(255,255,255,0.14); color: var(--gold-2);
-    }
-    .bot-row { display: flex; justify-content: center; gap: 7px; min-height: 82px; align-items: center; z-index: 2; }
-
-    .stack-zone {
-      position: relative; height: 152px; display: grid; place-items: center; z-index: 2;
-    }
-    .stack-empty {
-      border: 1.5px dashed rgba(255,227,153,0.32); border-radius: 16px;
-      padding: 26px 30px; color: rgba(255,255,255,0.62); font-size: 13px; font-weight: 600;
-    }
-    .popup-banner {
-      position: absolute; top: -6px; z-index: 40;
-      padding: 6px 14px; border-radius: 999px; font-weight: 900; font-size: 13px;
-      background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: #161106;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.45);
-      opacity: 0; transform: translateY(10px) scale(0.85);
-      transition: all .32s cubic-bezier(.18,.89,.32,1.28);
-      pointer-events: none;
-    }
-    .popup-banner.show { opacity: 1; transform: translateY(-6px) scale(1); }
-
-    .toast {
-      z-index: 2; align-self: center; text-align: center;
-      font-size: 13px; font-weight: 700; padding: 8px 14px; border-radius: 999px;
-      background: rgba(0,0,0,0.52); border: 1px solid rgba(245,185,66,0.38); color: var(--gold-2);
+    .mini-action {
+      background: rgba(5,26,20,0.86); border: 1px solid var(--line); color: var(--ink);
+      border-radius: 10px; padding: 5px 7px; font-size: 10.5px; font-weight: 800; cursor: pointer;
     }
 
-    /* Kartlar */
+    /* Sağ Hızlı Butonlar */
+    .right-rail {
+      position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 7px; z-index: 15;
+    }
+    .rail-btn {
+      width: 46px; height: 46px; border-radius: 14px;
+      border: 1.5px solid rgba(246,196,83,0.45);
+      background: linear-gradient(160deg, rgba(16,74,56,0.92), rgba(6,29,22,0.96));
+      color: var(--gold); font-size: 10px; font-weight: 900;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+
+    /* Orta Yığın */
+    .pile-center {
+      position: relative; width: 170px; height: 156px;
+      display: grid; place-items: center;
+    }
+    .pile-ghost {
+      width: 84px; height: 122px; border-radius: 12px;
+      border: 2px dashed rgba(255,255,255,0.22);
+      display: grid; place-items: center; font-size: 11px; color: rgba(255,255,255,0.55);
+    }
+    .pile-card {
+      position: absolute; width: 84px; height: 122px;
+      transition: transform .36s cubic-bezier(.22,1,.36,1);
+    }
+    .hint-tag {
+      background: rgba(0,0,0,0.48); border: 1px solid rgba(246,196,83,0.35);
+      color: #ffe28a; font-size: 11.5px; font-weight: 800;
+      padding: 5px 12px; border-radius: 999px; text-align: center; max-width: 86%;
+    }
+
+    /* Animasyonlu PİŞTİ Mührü */
+    .pisti-stamp {
+      position: fixed; left: 50%; top: 44%; z-index: 65;
+      transform: translate(-50%, -50%) scale(0.2) rotate(-14deg);
+      opacity: 0; pointer-events: none;
+      padding: 14px 28px; border-radius: 20px;
+      background: linear-gradient(135deg, #fff2b2, #f5b942 52%, #b56c08);
+      color: #191003; font-size: 38px; font-weight: 1000; letter-spacing: 0.08em;
+      border: 3px solid #fff7d6;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.65), 0 0 40px rgba(246,196,83,0.65);
+      transition: all .42s cubic-bezier(.16,1.28,.3,1);
+    }
+    .pisti-stamp.show { opacity: 1; transform: translate(-50%, -50%) scale(1.06) rotate(-4deg); }
+    .shake { animation: tableShake .36s ease; }
+    @keyframes tableShake {
+      0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,3px)} 50%{transform:translate(5px,-3px)} 75%{transform:translate(-3px,-2px)}
+    }
+
+    /* Kart Tasarımı */
     .card {
-      width: 76px; height: 112px; border-radius: 12px;
-      background: linear-gradient(165deg, #ffffff, #eef2f6);
+      width: 78px; height: 114px; border-radius: 11px;
+      background: linear-gradient(165deg, #ffffff, #edf2f7);
       color: #0f172a; padding: 6px 7px;
       display: flex; flex-direction: column; justify-content: space-between;
-      font-weight: 900; box-shadow: 0 10px 22px rgba(0,0,0,0.38);
-      border: 1px solid rgba(0,0,0,0.12); user-select: none; position: relative;
+      font-weight: 900; border: 1px solid rgba(0,0,0,0.14);
+      box-shadow: 0 10px 22px rgba(0,0,0,0.42); position: relative;
     }
+    .card.bonus-glow { box-shadow: 0 0 0 1.5px rgba(246,196,83,0.85), 0 10px 22px rgba(0,0,0,0.42); }
     .card.red { color: var(--red); }
-    .card .c-top, .card .c-bot { display: flex; justify-content: space-between; font-size: 13.5px; line-height: 1; }
-    .card .c-bot { transform: rotate(180deg); }
-    .card .c-mid {
-      position: relative; display: grid; place-items: center; font-size: 28px; line-height: 1;
-    }
-    .card .court-tag {
-      position: absolute; bottom: -9px; font-size: 9px; letter-spacing: 0.08em;
-      padding: 1px 5px; border-radius: 6px; background: rgba(245,185,66,0.22); color: #78350f;
-    }
+    .c-row { display: flex; justify-content: space-between; font-size: 14px; line-height: 1; }
+    .c-row.bot { transform: rotate(180deg); }
+    .c-center { text-align: center; font-size: 29px; line-height: 1; }
     .card.back {
-      width: 54px; height: 80px; border: 2px solid rgba(255,227,153,0.7);
-    }
-    .card.back[data-back="lattice"] {
-      background: repeating-linear-gradient(45deg, #b91c1c, #b91c1c 6px, #7f1d1d 6px, #7f1d1d 12px);
-    }
-    .card.back[data-back="tile"] {
-      background: radial-gradient(circle, #f59e0b 18%, transparent 20%), repeating-linear-gradient(90deg, #0f766e 0 10px, #115e59 10px 20px);
-    }
-    .card.back[data-back="diamond"] {
-      background: linear-gradient(135deg, #1d4ed8, #312e81);
+      width: 56px; height: 80px; border: 2px solid #d9fff1;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(255,255,255,0.28) 28%, transparent 30%),
+        repeating-linear-gradient(45deg, #129c86 0 7px, #0b6e60 7px 14px);
     }
 
-    .stack-card { position: absolute; width: 82px; height: 120px; transition: transform .35s cubic-bezier(.22,1,.36,1); }
-    .hand-wrap { background: var(--glass); border: 1px solid var(--border); border-radius: 20px; padding: 12px; }
-    .hand-cards { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-    .card-btn { background: transparent; border: 0; padding: 0; cursor: pointer; }
-    .card-btn:hover:not(:disabled) .card { transform: translateY(-10px); box-shadow: 0 16px 28px rgba(245,185,66,0.28); }
-    .card-btn .card { transition: transform .18s ease, box-shadow .18s ease; }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.76); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; padding: 14px; z-index: 55;
+    /* Alt El & Oyuncu Şeridi */
+    .hand-dock {
+      background: linear-gradient(180deg, rgba(6,31,24,0.82), rgba(4,20,15,0.96));
+      border: 1px solid var(--line); border-radius: 22px;
+      padding: 8px 8px 6px; display: flex; flex-direction: column; gap: 7px;
     }
-    .modal-backdrop.open { display: flex; }
+    .hand-row { display: flex; justify-content: center; gap: 7px; min-height: 114px; align-items: center; }
+    .hand-btn { background: transparent; border: 0; padding: 0; cursor: pointer; transition: transform .16s ease; }
+    .hand-btn:hover:not(:disabled) { transform: translateY(-10px); }
+    .hand-btn:disabled { opacity: 0.55; cursor: default; }
+
+    .bottom-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .chip-row { display: flex; gap: 5px; }
+    .chip {
+      background: rgba(255,255,255,0.08); border: 1px solid rgba(246,196,83,0.35);
+      color: #ffe28a; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .chip.active { background: var(--gold); color: #161106; }
+    .xp-track { height: 5px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
+    .xp-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, var(--gold)); width: 20%; }
+
+    /* Modal & SVG Jackpot */
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 80; background: rgba(0,0,0,0.78); backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .modal-bg.open { display: flex; }
     .modal {
-      width: 100%; max-width: 450px; max-height: 90dvh; overflow-y: auto;
-      background: #0b221b; border: 1px solid rgba(245,185,66,0.48);
-      border-radius: 24px; padding: 18px; display: grid; gap: 12px;
-      box-shadow: 0 24px 64px rgba(0,0,0,0.65);
+      width: 100%; max-width: 440px; max-height: 90dvh; overflow-y: auto;
+      background: linear-gradient(180deg, #0e2e24, #061812);
+      border: 1.5px solid rgba(246,196,83,0.55); border-radius: 24px; padding: 18px;
+      display: grid; gap: 12px; box-shadow: 0 26px 70px rgba(0,0,0,0.75);
     }
-    .reels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .reel {
-      background: linear-gradient(180deg, #040c09, #0f241c 50%, #040c09);
-      border: 2px solid rgba(245,185,66,0.45); border-radius: 16px; height: 102px;
-      display: grid; place-items: center; font-size: 46px;
-      box-shadow: inset 0 0 24px rgba(0,0,0,0.9);
-      transition: transform .18s ease, border-color .2s ease, box-shadow .2s ease;
+    .slot-cabinet {
+      background: #040d0a; border: 2px solid rgba(246,196,83,0.5); border-radius: 20px; padding: 12px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px;
+      box-shadow: inset 0 0 28px rgba(0,0,0,0.95);
     }
-    .reel.spinning { animation: reelShake 0.14s infinite alternate; border-color: rgba(255,227,153,0.85); }
-    .reel.locked { transform: scale(1.04); border-color: var(--gold-2); box-shadow: 0 0 22px rgba(245,185,66,0.45); }
-    @keyframes reelShake { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
-    .paytable { font-size: 12px; color: var(--muted); background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px 12px; line-height: 1.6; }
+    .slot-win {
+      height: 102px; border-radius: 14px;
+      background: linear-gradient(180deg, #0a1b15, #183a2e 50%, #0a1b15);
+      border: 1.5px solid rgba(255,255,255,0.14);
+      display: grid; place-items: center; position: relative; overflow: hidden;
+    }
+    .slot-win.spin svg { animation: reelBlur .11s linear infinite; }
+    .slot-win.lock { border-color: var(--gold); box-shadow: 0 0 20px rgba(246,196,83,0.45); }
+    .slot-win.near { border-color: #fb7185; box-shadow: 0 0 22px rgba(251,113,133,0.55); }
+    @keyframes reelBlur { 0%{transform:translateY(-14px)} 50%{transform:translateY(14px)} 100%{transform:translateY(-14px)} }
+
+    .btn { border: 0; border-radius: 13px; padding: 11px 14px; font-weight: 900; font-size: 13.5px; cursor: pointer; }
+    .btn-gold { background: linear-gradient(135deg, #fff0a8, var(--gold), var(--gold-deep)); color: #191104; }
+    .btn-ghost { background: rgba(255,255,255,0.09); color: var(--ink); border: 1px solid var(--line); }
+    select, input[type="range"] { width: 100%; accent-color: var(--gold); }
+    select { background: #0a241c; color: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 9px; font-weight: 700; }
+    .table-note { font-size: 11.5px; color: var(--muted); background: rgba(255,255,255,0.05); border-radius: 12px; padding: 10px; line-height: 1.55; }
   </style>
 </head>
-<body data-theme="emerald">
+<body>
+  <div class="bg-felt"></div>
   <canvas id="fxCanvas"></canvas>
-  <div id="flightLayer"></div>
+  <div id="flyLayer"></div>
+  <div class="pisti-stamp" id="pistiStamp">PİŞTİ +10</div>
 
-  <!-- GİRİŞ -->
-  <section id="introScreen" class="screen intro active">
-    <div class="tea-cup">🫖</div>
-    <h1 class="hero-title">Var mısın<br/>çayına Pişti?</h1>
-    <p class="hero-sub">
-      Kademeli yavaşlayan 1000x Jackpot, uçuşan kart animasyonları, sentezlenmiş sesler ve 250.000 başlangıç bakiyesi.
-    </p>
-    <div class="panel">
-      <div class="grid-3">
-        <select id="introDiff"><option value="easy">Kolay</option><option value="medium" selected>Orta</option><option value="hard">Zor</option></select>
-        <select id="introTheme"><option value="emerald">Zümrüt</option><option value="velvet">Kadife</option><option value="royal">Bordo</option></select>
-        <select id="introBack"><option value="lattice">Kafes</option><option value="tile">Çini</option><option value="diamond">Elmas</option></select>
-      </div>
-      <div class="grid-2">
-        <select id="introBet">
-          <option value="5000">Bahis: 5.000</option>
-          <option value="15000" selected>Bahis: 15.000</option>
-          <option value="50000">Bahis: 50.000</option>
-        </select>
-        <input type="number" id="customBetInput" min="0" step="1000" placeholder="Özel bahis (opsiyonel)" />
-      </div>
-      <button class="btn btn-gold" id="startBtn">Çayı Doldur, Masaya Otur</button>
-      <div class="grid-2">
-        <button class="btn btn-ghost btn-sm" id="introJpBtn">🎰 Jackpot Salonu</button>
-        <button class="btn btn-ghost btn-sm" id="introStatsBtn">📊 İstatistikler</button>
-      </div>
+  <!-- Yükleme Ekranı -->
+  <section id="splash">
+    <div class="splash-emblem">
+      <svg width="54" height="54" viewBox="0 0 64 64" fill="none">
+        <path d="M32 7C21 18 14 27 14 37a18 18 0 0 0 36 0c0-10-7-19-18-30Z" fill="#ffe28a" opacity="0.92"/>
+        <circle cx="32" cy="40" r="8" fill="#0a5c52"/>
+      </svg>
     </div>
+    <h1 class="splash-title">ÇAYINA PİŞTİ</h1>
+    <p class="splash-sub">Masa hazırlanıyor, kartlar karılıyor...</p>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <button class="btn btn-gold" id="enterBtn" style="display:none;min-width:210px;">Masaya Gir</button>
   </section>
 
-  <!-- OYUN -->
-  <main id="gameScreen" class="screen">
-    <header class="topbar">
-      <div class="wallet">
-        <small>Bakiye</small>
-        <strong id="balanceEl">250.000</strong>
+  <!-- Ana Oyun -->
+  <main class="app" id="app">
+    <header class="top-hud">
+      <div class="player-strip">
+        <div class="avatar-wrap">
+          <div class="avatar">VP</div>
+          <span class="lvl-tag" id="lvlTag">Sv.1</span>
+        </div>
+        <div class="p-meta">
+          <div class="p-name">Çaycı Oyuncu</div>
+          <div class="p-coins"><span class="coin-dot"></span><span id="balanceTxt">250.000</span></div>
+        </div>
       </div>
-      <div class="top-actions">
-        <select id="gameDiff" style="width:auto;">
-          <option value="easy">Kolay</option>
-          <option value="medium" selected>Orta</option>
-          <option value="hard">Zor</option>
-        </select>
-        <button class="btn btn-gold btn-sm" id="openJpBtn">🎰 Jackpot</button>
-        <button class="btn btn-ghost btn-sm" id="openSettingsBtn">⚙️</button>
+
+      <div class="score-cluster">
+        <div class="sc-cell"><small>Bot</small><strong id="bScoreTxt">0</strong></div>
+        <div class="sc-cell"><small>Puan</small><strong id="pScoreTxt">0</strong></div>
+        <div class="bet-cell"><small>Bahis</small><strong id="betTxt">15.000</strong></div>
       </div>
     </header>
 
-    <section class="grid-4">
-      <div class="stat-box"><small>Sen</small><strong id="pScoreEl">0</strong></div>
-      <div class="stat-box"><small>Bot</small><strong id="bScoreEl">0</strong></div>
-      <div class="stat-box"><small>Deste</small><strong id="deckEl">0</strong></div>
-      <div class="stat-box"><small>Çay / Seri</small><strong id="teaStreakEl">☕0 • 0x</strong></div>
-    </section>
-
-    <section class="table-felt">
-      <div class="table-meta">
-        <span class="pill" id="pileMeta">Yer: 0 kart • 0 puan</span>
-        <span class="pill" id="jHint">Vale (J): Hazır</span>
+    <section class="stage" id="stage">
+      <div class="bot-zone" id="botZone">
+        <span class="bot-badge" id="botBadge">Bot • Orta</span>
       </div>
-      <div class="bot-row" id="botHand"></div>
-      <div class="stack-zone" id="stackZone">
-        <div class="popup-banner" id="popupBanner">PİŞTİ +10</div>
+
+      <div class="deck-rail">
+        <button class="deck-stack-btn" id="deckBtn" title="Yeni El / Deste">
+          <div class="card back" style="width:56px;height:80px;"></div>
+          <div class="deck-count-pill" id="deckCountTxt">52</div>
+        </button>
+        <button class="mini-action" id="refillBtn">+50K</button>
       </div>
-      <div class="toast" id="toast">Çaylar dumanında, ilk kartı at!</div>
+
+      <div class="pile-center" id="pileCenter">
+        <div class="pile-ghost" id="pileGhost">Yer Boş</div>
+      </div>
+
+      <div class="right-rail">
+        <button class="rail-btn" id="openJpBtn"><span>🎰</span><span>SLOT</span></button>
+        <button class="rail-btn" id="openOptBtn"><span>⚙️</span><span>AYAR</span></button>
+        <button class="rail-btn" id="openStatBtn"><span>📊</span><span>STAT</span></button>
+      </div>
+
+      <div class="hint-tag" id="statusTag">Kartlar dağıtılıyor...</div>
     </section>
 
-    <section class="hand-wrap">
-      <div class="hand-cards" id="playerHand"></div>
+    <section class="hand-dock">
+      <div class="hand-row" id="handRow"></div>
+      <div class="bottom-bar">
+        <div class="chip-row" id="chipRow">
+          <button class="chip" data-bet="1000">1K</button>
+          <button class="chip" data-bet="5000">5K</button>
+          <button class="chip active" data-bet="15000">15K</button>
+          <button class="chip" data-bet="50000">50K</button>
+        </div>
+        <span style="font-size:11px;font-weight:800;color:var(--muted);" id="streakTxt">Seri 0x</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="xpFill"></div></div>
     </section>
-
-    <div class="grid-3">
-      <button class="btn btn-ghost btn-sm" id="newRoundBtn">Yeni El</button>
-      <button class="btn btn-ghost btn-sm" id="refillBtn">+50.000 Çay Parası</button>
-      <button class="btn btn-ghost btn-sm" id="statsBtn">📊 İstatistik</button>
-    </div>
   </main>
 
-  <!-- JACKPOT -->
-  <div class="modal-backdrop" id="jpModal">
+  <!-- Jackpot Modal -->
+  <div class="modal-bg" id="jpModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>🎰 Royal Jackpot (Max 1000x)</strong>
-        <button class="btn btn-ghost btn-sm" data-close="jpModal">Kapat</button>
+        <strong>ROYAL JACKPOT • MAX 1000x</strong>
+        <button class="btn btn-ghost" style="padding:6px 10px;" data-close="jpModal">Kapat</button>
       </div>
-      <div class="wallet"><small>Bakiye</small><strong id="jpBalanceEl">250.000</strong></div>
-      <div class="reels">
-        <div class="reel" id="reel0">🍌</div>
-        <div class="reel" id="reel1">🍌</div>
-        <div class="reel" id="reel2">🍌</div>
+      <div class="slot-cabinet">
+        <div class="slot-win" id="slot0"></div>
+        <div class="slot-win" id="slot1"></div>
+        <div class="slot-win" id="slot2"></div>
       </div>
-      <div class="grid-2">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <select id="jpBet">
           <option value="1000">Spin: 1.000</option>
           <option value="5000" selected>Spin: 5.000</option>
@@ -366,180 +378,176 @@
         </select>
         <button class="btn btn-gold" id="spinBtn">ÇEVİR</button>
       </div>
-      <div class="toast" id="jpToast">3 Muz = 2x • Makaralar kademeli yavaşlar</div>
-      <div class="paytable">
-        <strong>Oran Tablosu:</strong><br/>
-        • 3x 🍌 Muz: <b>2x</b> &nbsp;|&nbsp; 3x 🍒 Kiraz: <b>5x</b> &nbsp;|&nbsp; 3x 🔔 Çan: <b>15x</b><br/>
-        • 3x 💎 Elmas: <b>100x</b> &nbsp;|&nbsp; 3x 👑 Taç: <b>1000x</b> (tavan)
+      <div class="hint-tag" id="jpMsg" style="max-width:100%;">3x Muz = 2x • Makaralar sırayla yavaşlar</div>
+      <div class="table-note">
+        <b>Sembol Oranları:</b> Muz <b>2x</b> • Kiraz <b>5x</b> • Çan <b>15x</b> • Elmas <b>100x</b> • Taç <b>1000x</b>
       </div>
     </div>
   </div>
 
-  <!-- AYARLAR -->
-  <div class="modal-backdrop" id="settingsModal">
+  <!-- Ayarlar Modal -->
+  <div class="modal-bg" id="optModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>⚙️ Masa &amp; Ses Ayarları</strong>
-        <button class="btn btn-ghost btn-sm" data-close="settingsModal">Kapat</button>
+        <strong>Masa Ayarları</strong>
+        <button class="btn btn-ghost" style="padding:6px 10px;" data-close="optModal">Kapat</button>
       </div>
-      <label style="font-size:12px;color:var(--muted);">Ses Seviyesi: <span id="volLabel">75%</span>
-        <input type="range" id="volRange" min="0" max="100" value="75" style="width:100%;" />
-      </label>
-      <div class="grid-2">
-        <select id="themeSelect"><option value="emerald">Zümrüt</option><option value="velvet">Kadife</option><option value="royal">Bordo</option></select>
-        <select id="backSelect"><option value="lattice">Kafes</option><option value="tile">Çini</option><option value="diamond">Elmas</option></select>
-      </div>
-      <select id="tempoSelect">
-        <option value="normal">Tempo: Normal</option>
-        <option value="cinematic">Tempo: Sinematik (Ağır)</option>
+      <select id="diffSel">
+        <option value="easy">Bot: Kolay</option>
+        <option value="medium" selected>Bot: Orta</option>
+        <option value="hard">Bot: Zor</option>
       </select>
-      <button class="btn btn-ghost btn-sm" id="resetProfileBtn">Profili Sıfırla (250.000)</button>
+      <select id="tempoSel">
+        <option value="normal">Dağıtım &amp; Tempo: Normal</option>
+        <option value="cinematic">Dağıtım &amp; Tempo: Sinematik</option>
+      </select>
+      <label style="font-size:12px;color:var(--muted);">Ses Seviyesi: <span id="volTxt">80%</span>
+        <input type="range" id="volRange" min="0" max="100" value="80" />
+      </label>
+      <button class="btn btn-ghost" id="resetBtn">Bakiyeyi 250.000'e Sıfırla</button>
     </div>
   </div>
 
-  <!-- İSTATİSTİK -->
-  <div class="modal-backdrop" id="statsModal">
+  <!-- İstatistik Modal -->
+  <div class="modal-bg" id="statModal">
     <div class="modal">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>📊 Kariyer İstatistikleri</strong>
-        <button class="btn btn-ghost btn-sm" data-close="statsModal">Kapat</button>
+        <strong>İstatistikler</strong>
+        <button class="btn btn-ghost" style="padding:6px 10px;" data-close="statModal">Kapat</button>
       </div>
-      <div class="paytable" id="statsBody"></div>
+      <div class="table-note" id="statBody"></div>
     </div>
   </div>
 
   <script>
-    const KEY = "pisti_royale_pro_v1";
-    const SUITS = ["♠", "♥", "♦", "♣"];
-    const RANKS = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-    const SYMBOLS = [
-      { icon: "🍌", weight: 44, mult: 2 },
-      { icon: "🍒", weight: 27, mult: 5 },
-      { icon: "🔔", weight: 17, mult: 15 },
-      { icon: "💎", weight: 9, mult: 100 },
-      { icon: "👑", weight: 3, mult: 1000 }
+    const KEY = "cayina_pisti_club_v1";
+    const SUITS = ["♠","♥","♦","♣"];
+    const RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+
+    // Gerçekçi SVG Jackpot Logoları (Emojisiz)
+    const JP_ITEMS = [
+      { id: "banana", name: "Muz", weight: 45, mult: 2, svg: `<svg width="62" height="62" viewBox="0 0 64 64"><path d="M13 46c17 6 33-6 39-31 1-4-3-6-6-3-7 13-17 20-31 23-5 1-6 9-2 11Z" fill="#ffd43b" stroke="#b57b00" stroke-width="2.5"/><path d="M44 13l5-4" stroke="#5c3a00" stroke-width="4" stroke-linecap="round"/></svg>` },
+      { id: "cherry", name: "Kiraz", weight: 27, mult: 5, svg: `<svg width="62" height="62" viewBox="0 0 64 64"><path d="M22 39c4-15 12-24 22-27M39 43c-1-12 2-20 5-27" stroke="#4ade80" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="21" cy="44" r="10" fill="#e11d48"/><circle cx="42" cy="47" r="10" fill="#be123c"/><circle cx="18" cy="41" r="2.8" fill="#fda4af"/></svg>` },
+      { id: "bell", name: "Çan", weight: 17, mult: 15, svg: `<svg width="62" height="62" viewBox="0 0 64 64"><path d="M32 10a16 16 0 0 0-16 16c0 12-5 16-7 19h46c-2-3-7-7-7-19a16 16 0 0 0-16-16Z" fill="#f59e0b" stroke="#fef08a" stroke-width="2"/><circle cx="32" cy="51" r="5" fill="#d97706"/></svg>` },
+      { id: "gem", name: "Elmas", weight: 8, mult: 100, svg: `<svg width="62" height="62" viewBox="0 0 64 64"><polygon points="18,16 46,16 56,28 32,54 8,28" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2"/><polygon points="18,16 32,28 46,16" fill="#bae6fd"/></svg>` },
+      { id: "crown", name: "Taç", weight: 3, mult: 1000, svg: `<svg width="62" height="62" viewBox="0 0 64 64"><path d="M9 46L13 20l13 12 6-17 6 17 13-12 4 26H9Z" fill="#facc15" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round"/><rect x="10" y="48" width="44" height="6" rx="2" fill="#ca8a04"/></svg>` }
     ];
 
-    let profile = loadProfile();
-    let game = null;
-    let locked = false;
+    let prof = loadProf();
+    let st = null;
+    let busy = false;
     let spinning = false;
 
-    function defaultProfile() {
-      return {
-        balance: 250000, bet: 15000, streak: 0, tea: 0,
-        games: 0, wins: 0, pistis: 0, maxJackpot: 0,
-        theme: "emerald", back: "lattice", tempo: "normal", volume: 0.75
-      };
+    function defProf() {
+      return { balance: 250000, bet: 15000, diff: "medium", tempo: "normal", vol: 0.8, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, bestJp: 0 };
     }
-    function loadProfile() {
-      try { return { ...defaultProfile(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; }
-      catch (_) { return defaultProfile(); }
-    }
-    function saveProfile() { localStorage.setItem(KEY, JSON.stringify(profile)); }
+    function loadProf() { try { return { ...defProf(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return defProf(); } }
+    function saveProf() { localStorage.setItem(KEY, JSON.stringify(prof)); }
     const fmt = n => Math.floor(n).toLocaleString("tr-TR");
 
-    // Web Audio Sentez Motoru
+    // Web Audio + Türkçe "Pişti" Sesi
     let actx = null;
-    function ensureAudio() {
-      if (profile.volume <= 0) return null;
+    function audio() {
+      if (prof.vol <= 0) return null;
       actx = actx || new (window.AudioContext || window.webkitAudioContext)();
       if (actx.state === "suspended") actx.resume();
       return actx;
     }
-    function playNoise(dur = 0.08, hp = 1200, gainPeak = 0.14) {
-      const ctx = ensureAudio(); if (!ctx) return;
-      const len = Math.floor(ctx.sampleRate * dur);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.45));
-      const src = ctx.createBufferSource(); src.buffer = buf;
-      const filter = ctx.createBiquadFilter(); filter.type = "bandpass"; filter.frequency.value = hp;
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(gainPeak * profile.volume, ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
-      src.connect(filter); filter.connect(g); g.connect(ctx.destination);
-      src.start();
+    function tone(f, type, dur, peak, delay = 0) {
+      const c = audio(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, c.currentTime + delay);
+      g.gain.setValueAtTime(peak * prof.vol, c.currentTime + delay);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(c.currentTime + delay); o.stop(c.currentTime + delay + dur + 0.02);
     }
-    function playTone(freq, type = "sine", dur = 0.15, gainPeak = 0.12, delay = 0) {
-      const ctx = ensureAudio(); if (!ctx) return;
-      const o = ctx.createOscillator(); const g = ctx.createGain();
-      o.type = type; o.frequency.setValueAtTime(freq, ctx.currentTime + delay);
-      g.gain.setValueAtTime(gainPeak * profile.volume, ctx.currentTime + delay);
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
-      o.connect(g); g.connect(ctx.destination);
-      o.start(ctx.currentTime + delay); o.stop(ctx.currentTime + delay + dur + 0.02);
+    function slideNoise(dur = 0.09, freq = 1800) {
+      const c = audio(); if (!c) return;
+      const len = Math.floor(c.sampleRate * dur);
+      const b = c.createBuffer(1, len, c.sampleRate);
+      const d = b.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.4));
+      const s = c.createBufferSource(); s.buffer = b;
+      const fl = c.createBiquadFilter(); fl.type = "bandpass"; fl.frequency.value = freq;
+      const g = c.createGain(); g.gain.setValueAtTime(0.2 * prof.vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+      s.connect(fl); fl.connect(g); g.connect(c.destination); s.start();
+    }
+    function speakPisti() {
+      [587.33, 783.99, 987.77, 1174.66].forEach((f, i) => tone(f, "triangle", 0.22, 0.14, i * 0.07));
+      if (prof.vol > 0 && "speechSynthesis" in window) {
+        try {
+          const u = new SpeechSynthesisUtterance("Pişti!");
+          u.lang = "tr-TR"; u.rate = 1.05; u.volume = Math.min(1, prof.vol);
+          speechSynthesis.cancel(); speechSynthesis.speak(u);
+        } catch {}
+      }
     }
     const sfx = {
-      flick: () => { playNoise(0.09, 2100, 0.22); playTone(260, "triangle", 0.06, 0.07); },
-      stopReel: (i) => { playTone(170 + i * 55, "square", 0.09, 0.12); playNoise(0.05, 900, 0.12); },
-      capture: () => { playNoise(0.14, 1400, 0.18); playTone(523, "triangle", 0.12, 0.11, 0); playTone(784, "triangle", 0.18, 0.12, 0.08); },
-      pisti: () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => playTone(f, "triangle", 0.2, 0.13, i * 0.075)),
-      jackpot: () => [440, 554.37, 659.25, 880, 1108.73, 1318.5].forEach((f, i) => playTone(f, "sine", 0.28, 0.14, i * 0.09))
+      deal: () => { slideNoise(0.07, 2200); tone(240, "sine", 0.05, 0.05); },
+      cap: () => { slideNoise(0.12, 1300); tone(523, "triangle", 0.12, 0.11, 0); tone(784, "triangle", 0.16, 0.11, 0.08); },
+      pisti: speakPisti,
+      tick: () => tone(190 + Math.random() * 55, "square", 0.035, 0.045),
+      stop: i => { tone(165 + i * 65, "triangle", 0.11, 0.14); slideNoise(0.05, 950); },
+      win: () => [440, 554.37, 659.25, 880, 1174.66].forEach((f, i) => tone(f, "sine", 0.26, 0.13, i * 0.08))
     };
-    const vibe = p => { if (navigator.vibrate) navigator.vibrate(p); };
 
-    // Canvas Parçacık Yağmuru
-    const fxCanvas = document.getElementById("fxCanvas");
-    const fxCtx = fxCanvas.getContext("2d");
-    const particles = [];
-    function resizeFx() { fxCanvas.width = innerWidth; fxCanvas.height = innerHeight; }
-    addEventListener("resize", resizeFx); resizeFx();
-    function burstParticles(count = 55) {
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: innerWidth * 0.5 + (Math.random() - 0.5) * 140,
-          y: innerHeight * 0.35,
-          vx: (Math.random() - 0.5) * 11,
-          vy: -Math.random() * 11 - 3,
-          g: 0.34,
-          s: Math.random() * 6 + 4,
-          color: i % 2 ? "#f5b942" : "#ffe399",
-          life: 1
-        });
-      }
+    // Parçacık Yağmuru
+    const fx = document.getElementById("fxCanvas"), fxc = fx.getContext("2d"), parts = [];
+    const fitFx = () => { fx.width = innerWidth; fx.height = innerHeight; };
+    addEventListener("resize", fitFx); fitFx();
+    function burst(n = 65) {
+      for (let i = 0; i < n; i++) parts.push({
+        x: innerWidth / 2 + (Math.random() - 0.5) * 120, y: innerHeight * 0.42,
+        vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 2.5, g: 0.35,
+        w: Math.random() * 7 + 4, h: Math.random() * 5 + 3, life: 1, col: i % 2 ? "#f6c453" : "#fff2b2"
+      });
     }
-    (function tickFx() {
-      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= 0.016;
-        if (p.life <= 0) { particles.splice(i, 1); continue; }
-        fxCtx.globalAlpha = Math.max(0, p.life);
-        fxCtx.fillStyle = p.color;
-        fxCtx.fillRect(p.x, p.y, p.s, p.s * 0.65);
+    (function loopFx() {
+      fxc.clearRect(0, 0, fx.width, fx.height);
+      for (let i = parts.length - 1; i >= 0; i--) {
+        const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vy += p.g; p.life -= 0.017;
+        if (p.life <= 0) { parts.splice(i, 1); continue; }
+        fxc.globalAlpha = p.life; fxc.fillStyle = p.col; fxc.fillRect(p.x, p.y, p.w, p.h);
       }
-      requestAnimationFrame(tickFx);
+      requestAnimationFrame(loopFx);
     })();
 
-    // Kart Uçuş Animasyonu
-    function flyCard(fromRect, toRect, cardObj, isBack = false) {
+    // Kart Elemanı & Uçuş
+    function makeCardEl(c, back = false) {
+      const el = document.createElement("div");
+      if (back) { el.className = "card back"; return el; }
+      const red = c.s === "♥" || c.s === "♦";
+      const bonus = (c.s === "♣" && c.r === "2") || (c.s === "♦" && c.r === "10") || c.r === "A" || c.r === "J";
+      el.className = `card ${red ? "red" : ""} ${bonus ? "bonus-glow" : ""}`;
+      el.innerHTML = `<div class="c-row"><span>${c.r}</span><span>${c.s}</span></div><div class="c-center">${c.s}</div><div class="c-row bot"><span>${c.r}</span><span>${c.s}</span></div>`;
+      return el;
+    }
+    function fly(fromRect, toRect, card, back = false, dur = 320) {
       if (!fromRect || !toRect) return;
-      const layer = document.getElementById("flightLayer");
-      const el = buildCardEl(cardObj, isBack);
-      el.style.position = "fixed";
-      el.style.left = `${fromRect.left}px`;
-      el.style.top = `${fromRect.top}px`;
-      el.style.margin = "0";
-      el.style.transition = `transform ${profile.tempo === "cinematic" ? 0.52 : 0.32}s cubic-bezier(.22,1,.36,1), opacity .35s ease`;
-      layer.appendChild(el);
+      const el = makeCardEl(card, back);
+      el.style.position = "fixed"; el.style.left = `${fromRect.left}px`; el.style.top = `${fromRect.top}px`;
+      el.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
+      document.getElementById("flyLayer").appendChild(el);
       requestAnimationFrame(() => {
         const dx = (toRect.left + toRect.width / 2) - (fromRect.left + fromRect.width / 2);
         const dy = (toRect.top + toRect.height / 2) - (fromRect.top + fromRect.height / 2);
-        el.style.transform = `translate(${dx}px, ${dy}px) rotate(${(Math.random() * 26 - 13).toFixed(1)}deg) scale(1.06)`;
+        el.style.transform = `translate(${dx}px,${dy}px) rotate(${(Math.random() * 24 - 12).toFixed(1)}deg)`;
       });
-      setTimeout(() => el.remove(), profile.tempo === "cinematic" ? 560 : 360);
+      setTimeout(() => el.remove(), dur + 40);
     }
 
-    function showBanner(text) {
-      const b = document.getElementById("popupBanner");
-      b.textContent = text;
-      b.classList.add("show");
-      setTimeout(() => b.classList.remove("show"), 1350);
+    function showPistiStamp() {
+      const s = document.getElementById("pistiStamp");
+      const stg = document.getElementById("stage");
+      s.classList.add("show"); stg.classList.add("shake");
+      burst(75);
+      setTimeout(() => { s.classList.remove("show"); stg.classList.remove("shake"); }, 1250);
     }
 
-    // Pişti Mantığı
-    function makeDeck() {
+    // Deste & Kurallar
+    function deck52() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ s, r, tilt: (Math.random() * 22 - 11).toFixed(1), dx: (Math.random() * 18 - 9).toFixed(1), dy: (Math.random() * 12 - 6).toFixed(1) });
       for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
@@ -548,336 +556,250 @@
     const pts = c => (c.s === "♣" && c.r === "2") ? 2 : (c.s === "♦" && c.r === "10") ? 3 : (c.r === "A" || c.r === "J") ? 1 : 0;
     const canCap = (c, top) => Boolean(top && (c.r === "J" || c.r === top.r));
 
-    function startRound() {
-      const bet = Math.min(profile.bet, Math.max(0, profile.balance));
-      profile.balance -= bet;
-      saveProfile();
-      const deck = makeDeck();
-      game = {
-        bet, deck,
-        table: deck.splice(0, 4),
-        pHand: deck.splice(0, 4),
-        bHand: deck.splice(0, 4),
-        pCap: [], bCap: [], pPisti: 0, bPisti: 0,
-        lastCap: null, turn: "player", over: false,
-        toast: bet > 0 ? `${fmt(bet)} bahis masada. Sıra sende!` : "Ücretsiz çay masası! Sıra sende."
-      };
-      locked = false;
-      renderGame();
-    }
+    async function dealSequence() {
+      busy = true;
+      const bet = Math.min(prof.bet, Math.max(0, prof.balance));
+      prof.balance -= bet; saveProf();
+      st = { bet, deck: deck52(), pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, lastCap: null, turn: "player", over: false, msg: "Kartlar sırayla dağıtılıyor..." };
+      render();
+      const dRect = document.getElementById("deckBtn").getBoundingClientRect();
+      const pRect = document.getElementById("pileCenter").getBoundingClientRect();
+      const hRect = document.getElementById("handRow").getBoundingClientRect();
+      const bRect = document.getElementById("botZone").getBoundingClientRect();
+      const step = prof.tempo === "cinematic" ? 165 : 105;
 
-    function applyMove(card, actor) {
-      const top = game.table[game.table.length - 1];
-      const wasSingle = game.table.length === 1;
-      game.table.push({ ...card, tilt: (Math.random() * 24 - 12).toFixed(1), dx: (Math.random() * 20 - 10).toFixed(1), dy: (Math.random() * 14 - 7).toFixed(1) });
-      sfx.flick();
+      for (let i = 0; i < 4; i++) {
+        const c = st.deck.shift();
+        fly(dRect, pRect, c, false, step * 2.2); sfx.deal();
+        await wait(step);
+        st.pile.push(c); render();
+      }
+      for (let i = 0; i < 4; i++) {
+        const bc = st.deck.shift();
+        fly(dRect, bRect, bc, true, step * 2.2); sfx.deal();
+        st.bHand.push(bc); render();
+        await wait(step);
+        const pc = st.deck.shift();
+        fly(dRect, hRect, pc, false, step * 2.2); sfx.deal();
+        st.pHand.push(pc); render();
+        await wait(step);
+      }
+      st.msg = st.pile.length === 1 ? "Tek kart açık — Pişti şansı!" : "Sıra sende, bir kart seç.";
+      busy = false; render();
+    }
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+
+    function applyCard(card, actor) {
+      const top = st.pile[st.pile.length - 1];
+      const wasSingle = st.pile.length === 1;
+      st.pile.push({ ...card, tilt: (Math.random() * 24 - 12).toFixed(1), dx: (Math.random() * 20 - 10).toFixed(1), dy: (Math.random() * 14 - 7).toFixed(1) });
+      sfx.deal();
 
       if (canCap(card, top)) {
-        const taken = game.table.splice(0, game.table.length);
+        const taken = st.pile.splice(0);
         const isPisti = wasSingle && card.r !== "J";
         if (actor === "player") {
-          game.pCap.push(...taken); game.lastCap = "player";
-          if (isPisti) {
-            game.pPisti++; profile.pistis++; profile.tea++;
-            sfx.pisti(); vibe([35, 45, 70]); burstParticles(42);
-            showBanner("🔥 PİŞTİ +10");
-            game.toast = `Pişti! ${taken.length} kart süpürdün, yığın sıfırlandı.`;
-          } else {
-            sfx.capture(); vibe(25);
-            showBanner(`+${taken.length} KART`);
-            game.toast = `Yeri aldın (${taken.length} kart). Yığın yenilendi.`;
-          }
+          st.pCap.push(...taken); st.lastCap = "player";
+          if (isPisti) { st.pPisti++; prof.pistis++; prof.xp += 35; sfx.pisti(); showPistiStamp(); st.msg = `PİŞTİ! ${taken.length} kart aldın (+10)`; }
+          else { prof.xp += 10; sfx.cap(); st.msg = `Yeri aldın (${taken.length} kart). Yığın yenilendi.`; }
         } else {
-          game.bCap.push(...taken); game.lastCap = "bot";
-          if (isPisti) game.bPisti++;
-          sfx.capture();
-          showBanner(`BOT +${taken.length}`);
-          game.toast = `Bot yeri aldı${isPisti ? " (Pişti!)" : ""}. Sıra sende.`;
+          st.bCap.push(...taken); st.lastCap = "bot";
+          if (isPisti) st.bPisti++;
+          sfx.cap(); st.msg = `Bot yeri aldı${isPisti ? " (Pişti!)" : ""}.`;
         }
-        saveProfile();
+        saveProf();
       } else {
-        game.toast = actor === "player" ? `${card.r}${card.s} üstüne indi. Bot düşünüyor...` : `Bot ${card.r}${card.s} attı, üstünde duruyor.`;
+        st.msg = actor === "player" ? `${card.r}${card.s} üstüne indi. Bot düşünüyor...` : `Bot ${card.r}${card.s} attı.`;
       }
     }
 
-    function pickBot(hand, table, diff) {
-      const top = table[table.length - 1];
-      if (diff === "easy") return hand[Math.floor(Math.random() * hand.length)];
-      const caps = hand.filter(c => canCap(c, top));
-      const nonJ = caps.filter(c => c.r !== "J");
-      if (diff === "medium") {
-        if (nonJ.length) return nonJ[0];
-        if (caps.length && table.length >= 2) return caps[0];
-        return [...hand].sort((a, b) => pts(a) - pts(b))[0];
-      }
-      if (table.length === 1 && nonJ.length) return nonJ[0];
+    function botPick() {
+      const top = st.pile[st.pile.length - 1], h = st.bHand;
+      if (prof.diff === "easy") return h[Math.floor(Math.random() * h.length)];
+      const caps = h.filter(c => canCap(c, top)), nonJ = caps.filter(c => c.r !== "J");
+      if (prof.diff === "medium") return nonJ[0] || (caps.length && st.pile.length >= 2 ? caps[0] : [...h].sort((a, b) => pts(a) - pts(b))[0]);
+      if (st.pile.length === 1 && nonJ.length) return nonJ[0];
       if (nonJ.length) return [...nonJ].sort((a, b) => pts(b) - pts(a))[0];
-      if (caps.length && table.length >= 3) return caps[0];
-      const safe = hand.filter(c => c.r !== "J");
-      return [...(safe.length ? safe : hand)].sort((a, b) => pts(a) - pts(b))[0];
+      if (caps.length && st.pile.length >= 3) return caps[0];
+      const safe = h.filter(c => c.r !== "J");
+      return [...(safe.length ? safe : h)].sort((a, b) => pts(a) - pts(b))[0];
     }
 
-    function finishCheck() {
-      if (game.pHand.length || game.bHand.length) return true;
-      if (game.deck.length >= 8) {
-        game.pHand = game.deck.splice(0, 4);
-        game.bHand = game.deck.splice(0, 4);
-        return true;
-      }
-      if (game.table.length && game.lastCap) {
-        if (game.lastCap === "player") game.pCap.push(...game.table);
-        else game.bCap.push(...game.table);
-        game.table = [];
-      }
-      game.over = true;
-      const pTotal = game.pCap.reduce((s, c) => s + pts(c), 0) + game.pPisti * 10 + (game.pCap.length > game.bCap.length ? 3 : 0);
-      const bTotal = game.bCap.reduce((s, c) => s + pts(c), 0) + game.bPisti * 10 + (game.bCap.length > game.pCap.length ? 3 : 0);
-      profile.games++;
-      if (pTotal > bTotal) {
-        const prize = game.bet * 2;
-        profile.balance += prize; profile.streak++; profile.wins++; profile.tea++;
-        sfx.jackpot(); burstParticles(60);
-        game.toast = `🏆 Kazandın (${pTotal}-${bTotal}) • +${fmt(prize)} bakiye!`;
-      } else if (pTotal === bTotal) {
-        profile.balance += game.bet;
-        game.toast = `🤝 Berabere (${pTotal}-${bTotal}) • Bahis iade.`;
+    async function nextHandOrEnd() {
+      if (st.pHand.length || st.bHand.length) return;
+      if (st.deck.length >= 8) {
+        busy = true;
+        const dRect = document.getElementById("deckBtn").getBoundingClientRect();
+        const hRect = document.getElementById("handRow").getBoundingClientRect();
+        const bRect = document.getElementById("botZone").getBoundingClientRect();
+        for (let i = 0; i < 4; i++) {
+          const bc = st.deck.shift(); fly(dRect, bRect, bc, true, 220); st.bHand.push(bc); sfx.deal(); await wait(95);
+          const pc = st.deck.shift(); fly(dRect, hRect, pc, false, 220); st.pHand.push(pc); sfx.deal(); render(); await wait(95);
+        }
+        busy = false;
       } else {
-        profile.streak = 0;
-        game.toast = `🤖 Bot önde (${bTotal}-${pTotal}). Yeni ele geç!`;
+        if (st.pile.length && st.lastCap) { (st.lastCap === "player" ? st.pCap : st.bCap).push(...st.pile); st.pile = []; }
+        st.over = true; prof.games++;
+        const pTot = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10 + (st.pCap.length > st.bCap.length ? 3 : 0);
+        const bTot = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10 + (st.bCap.length > st.pCap.length ? 3 : 0);
+        if (pTot > bTot) { const w = st.bet * 2; prof.balance += w; prof.streak++; prof.wins++; prof.xp += 60; sfx.win(); burst(95); st.msg = `Kazandın! ${pTot}-${bTot} (+${fmt(w)})`; }
+        else if (pTot === bTot) { prof.balance += st.bet; st.msg = `Berabere ${pTot}-${bTot} • Bahis iade`; }
+        else { prof.streak = 0; st.msg = `Bot kazandı ${bTot}-${pTot} • Desteye bas`; }
+        saveProf();
       }
-      saveProfile();
-      return false;
     }
 
-    function onPlayerPlay(idx, btnEl) {
-      if (locked || game.over || game.turn !== "player") return;
-      locked = true;
-      const card = game.pHand[idx];
-      const fromRect = btnEl.getBoundingClientRect();
-      const toRect = document.getElementById("stackZone").getBoundingClientRect();
-      flyCard(fromRect, toRect, card, false);
-      game.pHand.splice(idx, 1);
-      applyMove(card, "player");
-      game.turn = "bot";
-      renderGame();
-
-      const delay = profile.tempo === "cinematic" ? 1050 : 620;
-      setTimeout(() => {
-        if (!game || game.over) { locked = false; return; }
-        if (!game.bHand.length && !finishCheck()) { locked = false; renderGame(); return; }
-        const botCards = document.querySelectorAll("#botHand .card");
-        const bRect = botCards[0]?.getBoundingClientRect();
-        const botCard = pickBot(game.bHand, game.table, document.getElementById("gameDiff").value);
-        flyCard(bRect, toRect, botCard, true);
-        game.bHand.splice(game.bHand.indexOf(botCard), 1);
-        applyMove(botCard, "bot");
-        finishCheck();
-        game.turn = "player";
-        locked = false;
-        renderGame();
-      }, delay);
-    }
-
-    function buildCardEl(c, isBack = false) {
-      const el = document.createElement("div");
-      if (isBack) {
-        el.className = "card back";
-        el.dataset.back = profile.back;
-        return el;
+    async function playMine(idx, btn) {
+      if (busy || !st || st.over || st.turn !== "player") return;
+      busy = true;
+      const c = st.pHand[idx];
+      fly(btn.getBoundingClientRect(), document.getElementById("pileCenter").getBoundingClientRect(), c, false, prof.tempo === "cinematic" ? 460 : 280);
+      st.pHand.splice(idx, 1); applyCard(c, "player"); st.turn = "bot"; render();
+      await wait(prof.tempo === "cinematic" ? 920 : 540);
+      if (!st.over) {
+        if (!st.bHand.length) await nextHandOrEnd();
+        if (!st.over && st.bHand.length) {
+          const bc = botPick();
+          const bEl = document.querySelector("#botZone .card");
+          fly(bEl?.getBoundingClientRect(), document.getElementById("pileCenter").getBoundingClientRect(), bc, true, 300);
+          st.bHand.splice(st.bHand.indexOf(bc), 1); applyCard(bc, "bot");
+          await nextHandOrEnd();
+        }
+        st.turn = "player";
       }
-      const red = c.s === "♥" || c.s === "♦";
-      const court = c.r === "J" ? "VALE" : c.r === "Q" ? "KIZ" : c.r === "K" ? "PAPAZ" : "";
-      el.className = `card ${red ? "red" : ""}`;
-      el.innerHTML = `
-        <div class="c-top"><span>${c.r}</span><span>${c.s}</span></div>
-        <div class="c-mid">${c.s}${court ? `<span class="court-tag">${court}</span>` : ""}</div>
-        <div class="c-bot"><span>${c.r}</span><span>${c.s}</span></div>
-      `;
-      return el;
+      busy = false; render();
     }
 
-    function renderGame() {
-      document.body.dataset.theme = profile.theme;
-      document.getElementById("balanceEl").textContent = fmt(profile.balance);
-      document.getElementById("jpBalanceEl").textContent = fmt(profile.balance);
-      document.getElementById("teaStreakEl").textContent = `☕${profile.tea} • ${profile.streak}x`;
-      if (!game) return;
+    function render() {
+      const lvl = Math.floor(prof.xp / 120) + 1;
+      document.getElementById("lvlTag").textContent = `Sv.${lvl}`;
+      document.getElementById("xpFill").style.width = `${((prof.xp % 120) / 120) * 100}%`;
+      document.getElementById("balanceTxt").textContent = fmt(prof.balance);
+      document.getElementById("betTxt").textContent = fmt(prof.bet);
+      document.getElementById("streakTxt").textContent = `Seri ${prof.streak}x`;
+      document.getElementById("botBadge").textContent = `Bot • ${{easy:"Kolay",medium:"Orta",hard:"Zor"}[prof.diff]}`;
+      document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("active", Number(ch.dataset.bet) === prof.bet));
+      if (!st) return;
 
-      const pPts = game.pCap.reduce((s, c) => s + pts(c), 0) + game.pPisti * 10;
-      const bPts = game.bCap.reduce((s, c) => s + pts(c), 0) + game.bPisti * 10;
-      document.getElementById("pScoreEl").textContent = pPts;
-      document.getElementById("bScoreEl").textContent = bPts;
-      document.getElementById("deckEl").textContent = game.deck.length;
-      document.getElementById("toast").textContent = game.toast;
+      document.getElementById("deckCountTxt").textContent = st.deck.length;
+      document.getElementById("pScoreTxt").textContent = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10;
+      document.getElementById("bScoreTxt").textContent = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10;
+      document.getElementById("statusTag").textContent = st.msg;
 
-      const tablePts = game.table.reduce((s, c) => s + pts(c), 0);
-      document.getElementById("pileMeta").textContent = `Yer: ${game.table.length} kart • ${tablePts} puan`;
-      const hasJ = game.pHand.some(c => c.r === "J");
-      document.getElementById("jHint").textContent = hasJ ? "Vale (J): Elinde var" : "Vale (J): Yok";
+      const bz = document.getElementById("botZone");
+      const badge = document.getElementById("botBadge");
+      bz.innerHTML = ""; bz.appendChild(badge);
+      st.bHand.forEach(() => bz.appendChild(makeCardEl(null, true)));
 
-      const botEl = document.getElementById("botHand");
-      botEl.innerHTML = "";
-      game.bHand.forEach(() => botEl.appendChild(buildCardEl(null, true)));
-
-      const zone = document.getElementById("stackZone");
-      const banner = document.getElementById("popupBanner");
-      zone.innerHTML = "";
-      zone.appendChild(banner);
-      if (!game.table.length) {
-        const empty = document.createElement("div");
-        empty.className = "stack-empty";
-        empty.textContent = "Yer temiz — üstüne kart at";
-        zone.appendChild(empty);
+      const pc = document.getElementById("pileCenter");
+      pc.innerHTML = "";
+      if (!st.pile.length) {
+        const g = document.createElement("div"); g.className = "pile-ghost"; g.textContent = "Yer Boş"; pc.appendChild(g);
       } else {
-        game.table.slice(-9).forEach((c, i, arr) => {
-          const el = buildCardEl(c, false);
-          el.classList.add("stack-card");
+        st.pile.slice(-8).forEach((c, i, arr) => {
+          const el = makeCardEl(c, false); el.classList.add("pile-card");
           const d = i - (arr.length - 1);
-          el.style.transform = `translate(${c.dx}px, ${c.dy + d * 1.4}px) rotate(${c.tilt}deg)`;
-          el.style.zIndex = String(10 + i);
-          zone.appendChild(el);
+          el.style.transform = `translate(${c.dx}px,${c.dy + d * 1.4}px) rotate(${c.tilt}deg)`;
+          el.style.zIndex = String(10 + i); pc.appendChild(el);
         });
       }
 
-      const handEl = document.getElementById("playerHand");
-      handEl.innerHTML = "";
-      game.pHand.forEach((c, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "card-btn";
-        btn.disabled = locked || game.over || game.turn !== "player";
-        btn.appendChild(buildCardEl(c, false));
-        btn.onclick = () => onPlayerPlay(idx, btn);
-        handEl.appendChild(btn);
+      const hr = document.getElementById("handRow"); hr.innerHTML = "";
+      st.pHand.forEach((c, i) => {
+        const b = document.createElement("button"); b.className = "hand-btn";
+        b.disabled = busy || st.over || st.turn !== "player";
+        b.appendChild(makeCardEl(c, false));
+        b.onclick = () => playMine(i, b);
+        hr.appendChild(b);
       });
     }
 
-    // Kademeli Yavaşlayan Jackpot
-    function pickSymbol() {
-      const sum = SYMBOLS.reduce((a, b) => a + b.weight, 0);
-      let r = Math.random() * sum;
-      for (const s of SYMBOLS) { r -= s.weight; if (r <= 0) return s; }
-      return SYMBOLS[0];
+    // SVG Jackpot Makaraları
+    function pickJp() {
+      const tot = JP_ITEMS.reduce((a, b) => a + b.weight, 0);
+      let r = Math.random() * tot;
+      for (const x of JP_ITEMS) { r -= x.weight; if (r <= 0) return x; }
+      return JP_ITEMS[0];
+    }
+    function initSlots() {
+      [0,1,2].forEach(i => { document.getElementById(`slot${i}`).innerHTML = JP_ITEMS[0].svg; });
     }
     document.getElementById("spinBtn").onclick = () => {
       if (spinning) return;
       const bet = Number(document.getElementById("jpBet").value);
-      if (profile.balance < bet) {
-        document.getElementById("jpToast").textContent = "Bakiye yetmedi, +50.000 Çay Parası bas.";
-        return;
-      }
-      spinning = true;
-      profile.balance -= bet;
-      saveProfile();
-      renderGame();
+      if (prof.balance < bet) { document.getElementById("jpMsg").textContent = "Bakiye yetersiz (+50K bas)."; return; }
+      spinning = true; prof.balance -= bet; saveProf(); render();
 
-      const reels = [0, 1, 2].map(i => document.getElementById(`reel${i}`));
-      const finalPicks = [pickSymbol(), pickSymbol(), pickSymbol()];
-      const stopAt = [1100, 1950, 2950]; // Kademeli yavaşlama ve heyecan
-      const intervals = reels.map((el, i) => {
-        el.classList.remove("locked");
-        el.classList.add("spinning");
-        let speed = 65;
-        let timer = setInterval(() => {
-          el.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)].icon;
-          playTone(190 + Math.random() * 60, "triangle", 0.03, 0.04);
-        }, speed);
-        // Son 450ms ağırlaşma
+      const picks = [pickJp(), pickJp(), pickJp()];
+      const stops = [1250, 2350, 3650];
+      const wins = [0,1,2].map(i => document.getElementById(`slot${i}`));
+      wins.forEach(w => { w.classList.remove("lock","near"); w.classList.add("spin"); });
+      document.getElementById("jpMsg").textContent = "Makaralar dönüyor...";
+
+      [0,1,2].forEach(i => {
+        let t = setInterval(() => {
+          wins[i].innerHTML = JP_ITEMS[Math.floor(Math.random() * JP_ITEMS.length)].svg;
+          sfx.tick();
+        }, 70);
+        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ITEMS[Math.floor(Math.random() * JP_ITEMS.length)].svg; sfx.tick(); }, 175); }, stops[i] - 580);
         setTimeout(() => {
-          clearInterval(timer);
-          timer = setInterval(() => {
-            el.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)].icon;
-            playTone(150, "triangle", 0.05, 0.06);
-          }, 155);
-        }, Math.max(200, stopAt[i] - 520));
-        setTimeout(() => {
-          clearInterval(timer);
-          el.classList.remove("spinning");
-          el.classList.add("locked");
-          el.textContent = finalPicks[i].icon;
-          sfx.stopReel(i);
-          vibe(18);
+          clearInterval(t);
+          wins[i].classList.remove("spin"); wins[i].classList.add("lock");
+          wins[i].innerHTML = picks[i].svg; sfx.stop(i);
+          if (i === 1 && picks[0].id === picks[1].id) { wins[0].classList.add("near"); wins[1].classList.add("near"); document.getElementById("jpMsg").textContent = "İki aynı sembol! Son makara..."; }
           if (i === 2) {
-            let mult = 0;
-            if (finalPicks[0].icon === finalPicks[1].icon && finalPicks[1].icon === finalPicks[2].icon) {
-              mult = Math.min(1000, finalPicks[0].mult);
-            }
+            const mult = (picks[0].id === picks[1].id && picks[1].id === picks[2].id) ? Math.min(1000, picks[0].mult) : 0;
             const win = bet * mult;
             if (win > 0) {
-              profile.balance += win;
-              profile.maxJackpot = Math.max(profile.maxJackpot, win);
-              sfx.jackpot();
-              burstParticles(mult >= 100 ? 140 : 65);
-              vibe([50, 50, 100]);
-              document.getElementById("jpToast").textContent = `👑 ${mult}x JACKPOT! +${fmt(win)} bakiye!`;
+              prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80;
+              sfx.win(); burst(mult >= 100 ? 150 : 75);
+              document.getElementById("jpMsg").textContent = `${mult}x JACKPOT! +${fmt(win)}`;
             } else {
-              document.getElementById("jpToast").textContent = "Bu tur kıl payı kaçtı, bir daha çevir!";
+              document.getElementById("jpMsg").textContent = `${picks.map(p=>p.name).join(" • ")} — Tekrar dene!`;
             }
-            saveProfile();
-            renderGame();
-            spinning = false;
+            saveProf(); render(); spinning = false;
           }
-        }, stopAt[i]);
-        return timer;
+        }, stops[i]);
       });
     };
 
-    // Modallar & Kontroller
-    const openModal = id => document.getElementById(id).classList.add("open");
+    // Splash & UI
+    const openM = id => document.getElementById(id).classList.add("open");
     document.querySelectorAll("[data-close]").forEach(b => b.onclick = () => document.getElementById(b.dataset.close).classList.remove("open"));
-
-    function syncInputs() {
-      document.getElementById("themeSelect").value = profile.theme;
-      document.getElementById("backSelect").value = profile.back;
-      document.getElementById("tempoSelect").value = profile.tempo;
-      document.getElementById("volRange").value = Math.round(profile.volume * 100);
-      document.getElementById("volLabel").textContent = `${Math.round(profile.volume * 100)}%`;
-    }
-    function openStats() {
-      const wr = profile.games ? ((profile.wins / profile.games) * 100).toFixed(1) : "0.0";
-      document.getElementById("statsBody").innerHTML = `
-        • Oynanan El: <b>${profile.games}</b><br/>
-        • Galibiyet Oranı: <b>%${wr}</b><br/>
-        • Toplam Pişti: <b>${profile.pistis}</b><br/>
-        • En Büyük Jackpot: <b>${fmt(profile.maxJackpot)}</b><br/>
-        • Aktif Seri: <b>${profile.streak}x</b>
-      `;
-      openModal("statsModal");
-    }
-
-    document.getElementById("startBtn").onclick = () => {
-      profile.theme = document.getElementById("introTheme").value;
-      profile.back = document.getElementById("introBack").value;
-      document.getElementById("gameDiff").value = document.getElementById("introDiff").value;
-      const custom = Number(document.getElementById("customBetInput").value);
-      profile.bet = custom > 0 ? custom : Number(document.getElementById("introBet").value);
-      saveProfile(); syncInputs();
-      document.getElementById("introScreen").classList.remove("active");
-      document.getElementById("gameScreen").classList.add("active");
-      sfx.capture();
-      startRound();
+    document.getElementById("openJpBtn").onclick = () => openM("jpModal");
+    document.getElementById("openOptBtn").onclick = () => {
+      document.getElementById("diffSel").value = prof.diff;
+      document.getElementById("tempoSel").value = prof.tempo;
+      document.getElementById("volRange").value = Math.round(prof.vol * 100);
+      document.getElementById("volTxt").textContent = `${Math.round(prof.vol * 100)}%`;
+      openM("optModal");
     };
-    document.getElementById("introJpBtn").onclick = () => { renderGame(); openModal("jpModal"); };
-    document.getElementById("openJpBtn").onclick = () => openModal("jpModal");
-    document.getElementById("openSettingsBtn").onclick = () => { syncInputs(); openModal("settingsModal"); };
-    document.getElementById("introStatsBtn").onclick = openStats;
-    document.getElementById("statsBtn").onclick = openStats;
-    document.getElementById("newRoundBtn").onclick = startRound;
-    document.getElementById("refillBtn").onclick = () => { profile.balance += 50000; saveProfile(); sfx.capture(); renderGame(); };
-
-    document.getElementById("volRange").oninput = e => {
-      profile.volume = Number(e.target.value) / 100;
-      document.getElementById("volLabel").textContent = `${e.target.value}%`;
-      saveProfile();
+    document.getElementById("openStatBtn").onclick = () => {
+      const wr = prof.games ? ((prof.wins / prof.games) * 100).toFixed(1) : "0.0";
+      document.getElementById("statBody").innerHTML = `Oyun: <b>${prof.games}</b> • Galibiyet: <b>%${wr}</b><br/>Pişti: <b>${prof.pistis}</b> • En İyi Slot: <b>${fmt(prof.bestJp)}</b>`;
+      openM("statModal");
     };
-    document.getElementById("themeSelect").onchange = e => { profile.theme = e.target.value; saveProfile(); renderGame(); };
-    document.getElementById("backSelect").onchange = e => { profile.back = e.target.value; saveProfile(); renderGame(); };
-    document.getElementById("tempoSelect").onchange = e => { profile.tempo = e.target.value; saveProfile(); };
-    document.getElementById("resetProfileBtn").onclick = () => {
-      profile = defaultProfile(); saveProfile(); syncInputs(); renderGame();
-    };
+    document.querySelectorAll(".chip").forEach(ch => ch.onclick = () => { prof.bet = Number(ch.dataset.bet); saveProf(); render(); });
+    document.getElementById("refillBtn").onclick = () => { prof.balance += 50000; saveProf(); sfx.cap(); render(); };
+    document.getElementById("deckBtn").onclick = () => { if (!busy) dealSequence(); };
+    document.getElementById("diffSel").onchange = e => { prof.diff = e.target.value; saveProf(); render(); };
+    document.getElementById("tempoSel").onchange = e => { prof.tempo = e.target.value; saveProf(); };
+    document.getElementById("volRange").oninput = e => { prof.vol = Number(e.target.value) / 100; document.getElementById("volTxt").textContent = `${e.target.value}%`; saveProf(); };
+    document.getElementById("resetBtn").onclick = () => { prof = defProf(); saveProf(); render(); };
 
-    syncInputs();
-    renderGame();
+    initSlots(); render();
+    let pct = 0;
+    const loadTimer = setInterval(() => {
+      pct = Math.min(100, pct + 18);
+      document.getElementById("loaderFill").style.width = `${pct}%`;
+      if (pct >= 100) { clearInterval(loadTimer); document.getElementById("enterBtn").style.display = "inline-block"; }
+    }, 110);
+    document.getElementById("enterBtn").onclick = () => {
+      audio(); sfx.cap();
+      document.getElementById("splash").classList.add("hide");
+      setTimeout(() => document.getElementById("splash").remove(), 520);
+      dealSequence();
+    };
   </script>
 </body>
 </html>
