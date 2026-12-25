@@ -4,12 +4,12 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <meta name="theme-color" content="#062118" />
-  <title>Çayına Pişti Royale</title>
+  <title>Çayına Pişti &amp; Okey Club</title>
   <style>
     :root {
       --bg-a: #1a6d52; --bg-b: #0b4130; --bg-c: #041711;
       --gold: #f5c249; --gold-2: #fff1bc; --ink: #f4fbf8; --muted: #b8d8cb;
-      --red: #d92638; --line: rgba(245, 194, 73, 0.36);
+      --red: #d92638; --blue: #1d4ed8; --line: rgba(245, 194, 73, 0.36);
     }
     body[data-bg="bordo"] { --bg-a: #73182e; --bg-b: #3d0b18; --bg-c: #140307; }
     body[data-bg="gece"] { --bg-a: #1d3869; --bg-b: #0d1c38; --bg-c: #050914; }
@@ -20,7 +20,7 @@
 
     .bg {
       position: fixed; inset: 0; z-index: 0;
-      background: radial-gradient(circle at 50% 40%, var(--bg-a) 0%, var(--bg-b) 58%, var(--bg-c) 100%);
+      background: radial-gradient(circle at 50% 38%, var(--bg-a) 0%, var(--bg-b) 58%, var(--bg-c) 100%);
       transition: background .45s ease;
     }
     .bg::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgba(0,0,0,0.78); pointer-events: none; }
@@ -36,14 +36,13 @@
     .loader { width: 224px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.15); overflow: hidden; }
     .loader > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b07412, var(--gold), var(--gold-2)); transition: width .2s; }
 
-    /* Ekran Yönetimi */
+    /* Ekranlar */
     .screen {
-      position: relative; z-index: 10; width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto;
+      position: relative; z-index: 10; width: 100%; max-width: 540px; height: 100dvh; margin: 0 auto;
       padding: 10px; display: none; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .screen.active { display: flex; }
-
-    .glass { background: rgba(4, 18, 14, 0.88); border: 1px solid var(--line); border-radius: 20px; backdrop-filter: blur(10px); }
+    .glass { background: rgba(4, 18, 14, 0.86); border: 1px solid var(--line); border-radius: 22px; backdrop-filter: blur(12px); }
     .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
     .prof { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .av {
@@ -56,33 +55,37 @@
     .xp-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
     .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, var(--gold)); width: 0; }
 
-    /* Lobby (Ana Sayfa) */
-    .lobby-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 11px; min-height: 0; overflow-y: auto; }
-    .hero { text-align: center; padding: 6px 0; }
-    .hero h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff, var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .mode-card {
-      padding: 18px 14px; border-radius: 22px; border: 1.5px solid var(--line);
-      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(0,0,0,0.45));
-      color: var(--ink); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+    /* Modern Lobby */
+    .lobby-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding-right: 2px; }
+    .hero-banner {
+      padding: 16px; border-radius: 24px; border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(245,194,73,0.18), rgba(0,0,0,0.52));
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .hero-banner h1 { margin: 0; font-size: 25px; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff, var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .salon-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .salon-card {
+      padding: 15px 13px; border-radius: 20px; border: 1.5px solid var(--line);
+      background: linear-gradient(160deg, rgba(255,255,255,0.11), rgba(0,0,0,0.5));
+      color: var(--ink); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 4px;
       transition: transform .16s, border-color .2s;
     }
-    .mode-card:active { transform: scale(0.97); }
-    .mode-card.gold { border-color: var(--gold); background: linear-gradient(160deg, rgba(245,194,73,0.22), rgba(0,0,0,0.52)); }
-    .mode-card b { font-size: 17px; color: var(--gold-2); }
-    .mode-card span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+    .salon-card:active { transform: scale(0.97); }
+    .salon-card.gold { border-color: var(--gold); background: linear-gradient(160deg, rgba(245,194,73,0.23), rgba(0,0,0,0.56)); }
+    .salon-card b { font-size: 16px; color: var(--gold-2); }
+    .salon-card span { font-size: 11px; color: var(--muted); line-height: 1.3; }
 
-    .quest-box { padding: 12px; display: grid; gap: 7px; }
-    .quest-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 12px; }
+    .quest-box { padding: 11px 12px; display: grid; gap: 6px; }
+    .quest-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; background: rgba(255,255,255,0.05); padding: 6px 10px; border-radius: 11px; }
 
-    /* Pişti Masa */
+    /* Pişti */
     .scores { display: flex; gap: 10px; text-align: center; }
     .scores small { display: block; font-size: 9px; color: var(--muted); }
     .scores strong { font-size: 16px; }
     .stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 2px 0; }
     .bot-row { display: flex; gap: 6px; min-height: 76px; align-items: center; z-index: 5; }
     .info-strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 6; }
-    .tag { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.52); border: 1px solid var(--line); color: var(--gold-2); }
+    .tag { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.54); border: 1px solid var(--line); color: var(--gold-2); }
 
     .rail-l, .rail-r { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 20; }
     .rail-l { left: 2px; } .rail-r { right: 2px; }
@@ -100,8 +103,8 @@
       background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: #191103; opacity: 0; transition: all .25s; pointer-events: none;
     }
     .callout.show { opacity: 1; transform: translateX(-50%) scale(1); }
-
     .status-bar { z-index: 30; font-size: 11.5px; font-weight: 800; color: var(--gold-2); background: rgba(0,0,0,0.66); border: 1px solid var(--line); padding: 5px 13px; border-radius: 999px; max-width: 90%; text-align: center; }
+
     .pisti-stamp {
       position: fixed; left: 50%; top: 43%; z-index: 85; transform: translate(-50%,-50%) scale(0.2) rotate(-10deg); opacity: 0; pointer-events: none;
       padding: 13px 26px; border-radius: 18px; font-size: 34px; font-weight: 1000; color: #191003;
@@ -111,7 +114,7 @@
     .pisti-stamp.show { opacity: 1; transform: translate(-50%,-50%) scale(1.06) rotate(-3deg); }
 
     .card {
-      width: 76px; height: 112px; border-radius: 15px 7px 15px 7px;
+      width: 74px; height: 108px; border-radius: 15px 7px 15px 7px;
       background: linear-gradient(160deg, #ffffff, #eef2f7); color: #0f172a;
       padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between;
       font-weight: 900; border: 1.5px solid rgba(15,23,42,0.18);
@@ -121,14 +124,14 @@
     .card.match { box-shadow: 0 0 0 2px var(--gold), 0 10px 22px rgba(245,194,73,0.45); }
     .c-row { display: flex; justify-content: space-between; font-size: 13px; line-height: 1; }
     .c-row.b { transform: rotate(180deg); }
-    .c-mid { text-align: center; font-size: 29px; line-height: 1; }
+    .c-mid { text-align: center; font-size: 28px; line-height: 1; }
     .card.back { width: 54px; height: 78px; border-radius: 13px 6px 13px 6px; border: 2px solid #d9fff1; }
     .card.back[data-back="lattice"] { background: radial-gradient(circle, rgba(255,255,255,0.28) 26%, transparent 28%), repeating-linear-gradient(45deg, #139b84 0 7px, #0a685a 7px 14px); }
     .card.back[data-back="tile"] { background: radial-gradient(circle, var(--gold) 22%, transparent 24%), repeating-linear-gradient(90deg, #0f766e 0 10px, #115e59 10px 20px); }
     .card.back[data-back="diamond"] { background: linear-gradient(135deg, #2563eb, #312e81); }
 
     .dock { background: rgba(4, 18, 14, 0.92); border: 1px solid var(--line); border-radius: 20px; padding: 7px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
-    .hand { display: flex; justify-content: center; gap: 5px; min-height: 112px; align-items: center; }
+    .hand { display: flex; justify-content: center; gap: 5px; min-height: 108px; align-items: center; }
     .card-btn { background: 0; border: 0; padding: 0; cursor: pointer; transition: transform .16s; }
     .card-btn:hover:not(:disabled) { transform: translateY(-9px); }
     .card-btn:disabled { opacity: 0.55; cursor: default; }
@@ -137,30 +140,70 @@
     .chip { background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: var(--gold-2); border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
     .chip.on { background: var(--gold); color: #161106; }
 
-    /* Jackpot Ekranı */
-    .jp-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    /* Okey Masası */
+    .okey-mid {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    }
+    .okey-table-row { display: flex; align-items: center; gap: 14px; }
+    .okey-discard {
+      min-width: 92px; height: 64px; border-radius: 14px; border: 1.5px dashed rgba(255,241,188,0.35);
+      display: grid; place-items: center; background: rgba(0,0,0,0.32); padding: 4px 10px;
+    }
+    .istaka {
+      background: linear-gradient(180deg, #7c4a1d, #4a280d);
+      border: 2px solid rgba(255,226,154,0.55); border-radius: 18px;
+      padding: 8px; display: grid; gap: 6px; box-shadow: 0 16px 36px rgba(0,0,0,0.55);
+    }
+    .istaka-row { display: flex; gap: 4px; justify-content: center; min-height: 54px; flex-wrap: wrap; }
+    .tile {
+      width: 38px; height: 54px; border-radius: 7px;
+      background: linear-gradient(180deg, #fffdf5, #ead9b0);
+      color: #111827; border: 1px solid rgba(0,0,0,0.28);
+      box-shadow: 0 4px 0 #8a6a34, 0 6px 12px rgba(0,0,0,0.35);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-weight: 1000; cursor: pointer; position: relative; transition: transform .12s;
+    }
+    .tile.red { color: #dc2626; }
+    .tile.blue { color: #1d4ed8; }
+    .tile.yellow { color: #b45309; }
+    .tile.black { color: #111827; }
+    .tile.okey-glow { box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(245,194,73,0.9), 0 4px 0 #8a6a34; }
+    .tile.sel { transform: translateY(-8px); border-color: var(--gold); }
+    .tile small { font-size: 8px; opacity: 0.75; }
+    .tile strong { font-size: 16px; line-height: 1; }
+
+    /* Jackpot & Zar */
+    .jp-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; }
     .slots {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
       background: rgba(0,0,0,0.72); padding: 14px; border-radius: 24px; border: 2px solid var(--gold);
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 30px rgba(245,194,73,0.14);
     }
     .slot {
-      height: 124px; border-radius: 16px;
+      height: 120px; border-radius: 16px;
       background: radial-gradient(circle at 50% 25%, rgba(245,194,73,0.24), rgba(0,0,0,0.85));
-      display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,0.18); position: relative; overflow: hidden;
+      display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,0.18); overflow: hidden;
     }
-    .slot.spin svg { animation: rSpin .11s linear infinite; filter: blur(0.6px); }
-    .slot.lock { border-color: var(--gold); box-shadow: 0 0 26px rgba(245,194,73,0.7); transform: scale(1.03); transition: transform .25s; }
-    .slot.near { border-color: #fb7185; box-shadow: 0 0 26px rgba(251,113,133,0.75); }
-    @keyframes rSpin { 0%{transform:translateY(-16px) scale(0.94)} 50%{transform:translateY(16px) scale(1.05)} 100%{transform:translateY(-16px) scale(0.94)} }
+    .slot.spin svg { animation: rSpin .11s linear infinite; }
+    .slot.lock { border-color: var(--gold); box-shadow: 0 0 24px rgba(245,194,73,0.7); }
+    .slot.near { border-color: #fb7185; box-shadow: 0 0 24px rgba(251,113,133,0.75); }
+    @keyframes rSpin { 0%{transform:translateY(-14px)} 50%{transform:translateY(14px)} 100%{transform:translateY(-14px)} }
 
-    .btn { border: 0; border-radius: 13px; padding: 11px 14px; font-weight: 900; cursor: pointer; font-size: 13.5px; }
-    .btn-gold { background: linear-gradient(135deg, #fff2be, var(--gold), #b37310); color: #191104; box-shadow: 0 10px 24px rgba(245,194,73,0.28); }
+    .dice-box { display: flex; justify-content: center; gap: 18px; padding: 12px 0; }
+    .die {
+      width: 86px; height: 86px; border-radius: 20px;
+      background: linear-gradient(145deg, #fffdf7, #e2e8f0); color: #0f172a;
+      display: grid; place-items: center; font-size: 40px; font-weight: 1000;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.5); transition: transform .35s;
+    }
+    .die.roll { transform: rotate(360deg) scale(1.08); }
+
+    .btn { border: 0; border-radius: 13px; padding: 10px 13px; font-weight: 900; cursor: pointer; font-size: 13px; }
+    .btn-gold { background: linear-gradient(135deg, #fff2be, var(--gold), #b37310); color: #191104; }
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--line); }
-    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 11px; }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
     select, input[type="range"] { width: 100%; accent-color: var(--gold); }
-    select { background: rgba(0,0,0,0.55); color: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 9px; font-weight: 700; }
-    .note { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: rgba(0,0,0,0.38); padding: 10px 12px; border-radius: 13px; }
+    select { background: rgba(0,0,0,0.55); color: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 700; }
+    .note { font-size: 11px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.38); padding: 9px 11px; border-radius: 12px; }
   </style>
 </head>
 <body data-bg="zumrut">
@@ -171,13 +214,13 @@
 
   <!-- Splash -->
   <section id="splash">
-    <div class="card back" data-back="lattice" style="width:78px;height:114px;"></div>
-    <h2 style="margin:0;font-size:28px;">ÇAYINA PİŞTİ ROYALE</h2>
+    <div class="card back" data-back="lattice" style="width:76px;height:112px;"></div>
+    <h2 style="margin:0;font-size:28px;">ÇAYINA PİŞTİ &amp; OKEY</h2>
     <div class="loader"><i id="loadBar"></i></div>
-    <button class="btn btn-gold" id="enterLobbyBtn" style="display:none;">Ana Sayfaya Geç</button>
+    <button class="btn btn-gold" id="enterLobbyBtn" style="display:none;">Ana Sayfaya Gir</button>
   </section>
 
-  <!-- 1. ANA SAYFA (LOBBY) -->
+  <!-- 1. ANA SAYFA -->
   <section id="lobbyScreen" class="screen">
     <header class="hud glass">
       <div class="prof">
@@ -192,25 +235,36 @@
     </header>
 
     <div class="lobby-body">
-      <div class="hero">
-        <div class="tag" style="display:inline-block;margin-bottom:6px;">ÇAYLAR HAZIR • AYRI SALONLAR</div>
-        <h1>Var mısın çayına Pişti?</h1>
+      <div class="hero-banner">
+        <div>
+          <div class="tag" style="display:inline-block;margin-bottom:5px;">VIP SALON</div>
+          <h1>Var mısın çayına?</h1>
+          <div class="sub">Pişti, Okey, Zar Düellosu ve 1000x Jackpot tek yerde.</div>
+        </div>
       </div>
 
-      <div class="mode-grid">
-        <button class="mode-card gold" id="goPistiBtn">
+      <div class="salon-grid">
+        <button class="salon-card gold" id="goPistiBtn">
           <b>♠ Pişti Masası</b>
-          <span>Sıralı dağıtım, alma animasyonu ve %93 Zor Bot.</span>
+          <span>Sıralı dağıtım, alma animasyonu, %93 Bot.</span>
         </button>
-        <button class="mode-card" id="goJpBtn">
+        <button class="salon-card gold" id="goOkeyBtn">
+          <b>🀄 Okey Masası</b>
+          <span>Taşlı ıstaka, okey vurgusu, çek/at/bitir.</span>
+        </button>
+        <button class="salon-card" id="goJpBtn">
           <b>✦ Jackpot Salonu</b>
-          <span>SVG logolar, 2x ≈ %40 şans, 1000x tavan.</span>
+          <span>SVG logolar, 2x ≈ %40, 1000x tavan.</span>
+        </button>
+        <button class="salon-card" id="goDiceBtn">
+          <b>🎲 Çay Zarı</b>
+          <span>Tek/Çift ve Toplam düellosu.</span>
         </button>
       </div>
 
       <div class="glass quest-box">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <strong style="font-size:13px;">Günlük Görevler</strong>
+        <div style="display:flex;justify-content:space-between;">
+          <strong style="font-size:12.5px;">Günlük Görevler</strong>
           <span class="sub" id="questProg">0/3</span>
         </div>
         <div class="quest-row"><span>1 Pişti yap (+20.000)</span><button class="btn btn-sm btn-gold" id="q1Btn" disabled>Bekliyor</button></div>
@@ -218,20 +272,20 @@
         <div class="quest-row"><span>1 El kazan (+35.000)</span><button class="btn btn-sm btn-gold" id="q3Btn" disabled>Bekliyor</button></div>
       </div>
 
-      <div class="glass" style="padding:12px;display:grid;gap:8px;">
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+      <div class="glass" style="padding:11px;display:grid;gap:7px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
           <select id="lBg"><option value="zumrut">Zümrüt</option><option value="bordo">Bordo</option><option value="gece">Gece</option><option value="altin">Altın</option></select>
           <select id="lBack"><option value="lattice">Kafes</option><option value="tile">Çini</option><option value="diamond">Elmas</option></select>
           <select id="lDiff"><option value="easy">Kolay %30</option><option value="medium" selected>Orta %60</option><option value="hard">Zor %93</option></select>
         </div>
-        <label class="sub">Ses Seviyesi: <span id="lVolTxt">85%</span><input type="range" id="lVol" min="0" max="100" value="85" /></label>
+        <label class="sub">Ses: <span id="lVolTxt">85%</span><input type="range" id="lVol" min="0" max="100" value="85" /></label>
       </div>
     </div>
 
     <button class="btn btn-ghost btn-sm" id="resetAllBtn">Profili Sıfırla (250.000)</button>
   </section>
 
-  <!-- 2. PİŞTİ MASASI -->
+  <!-- 2. PİŞTİ -->
   <main id="pistiScreen" class="screen">
     <header class="hud glass">
       <div class="prof">
@@ -254,25 +308,16 @@
         <span class="tag" id="capTag">Sen: 0 | Bot: 0</span>
         <span class="tag" id="memTag">Atılan: 0/52</span>
       </div>
-
       <div class="rail-l">
-        <button class="deck-btn" id="deckBtn" title="Yeni El">
-          <div class="card back" data-back="lattice" style="width:54px;height:78px;"></div>
-          <div class="deck-num" id="deckNum">52</div>
-        </button>
+        <button class="deck-btn" id="deckBtn"><div class="card back" data-back="lattice" style="width:54px;height:78px;"></div><div class="deck-num" id="deckNum">52</div></button>
         <button class="icon-btn" id="pRefill" style="width:54px;height:28px;">+25K</button>
       </div>
-
-      <div class="pile-box" id="pileBox">
-        <div class="callout" id="callout">BOT ALDI</div>
-        <div class="pile-empty">Yer Boş</div>
-      </div>
-
+      <div class="pile-box" id="pileBox"><div class="callout" id="callout">BOT ALDI</div><div class="pile-empty">Yer Boş</div></div>
       <div class="rail-r">
+        <button class="icon-btn" data-nav="okeyScreen">🀄<br/>OKEY</button>
         <button class="icon-btn" data-nav="jpScreen">✦<br/>SLOT</button>
         <button class="icon-btn" id="tempoBtn">⚡<br/><span id="tempoLbl">SALON</span></button>
       </div>
-
       <div class="status-bar" id="pStatus">Hazır</div>
     </section>
 
@@ -290,65 +335,112 @@
     </section>
   </main>
 
-  <!-- 3. JACKPOT SALONU -->
-  <section id="jpScreen" class="screen">
+  <!-- 3. OKEY MASASI -->
+  <section id="okeyScreen" class="screen">
     <header class="hud glass">
       <div class="prof">
         <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobby</button>
         <div>
-          <div class="bal" id="jBal">250.000</div>
-          <div class="sub" id="jBest">En İyi: 0</div>
+          <div class="bal" id="oBal">250.000</div>
+          <div class="sub" id="oMeta">Gösterge: - • Okey: -</div>
         </div>
+      </div>
+      <button class="btn btn-gold btn-sm" id="okeyNewBtn">Yeni El</button>
+    </header>
+
+    <div class="okey-mid">
+      <div class="okey-table-row">
+        <button class="btn btn-ghost" id="okeyDrawDeck">Taş Çek (<span id="oDeckCount">0</span>)</button>
+        <div class="okey-discard" id="okeyDiscard"><span class="sub">Atılan Yok</span></div>
+        <button class="btn btn-ghost" id="okeyDrawDisc">Yerden Al</button>
+      </div>
+      <div class="status-bar" id="okeyStatus">Taş çek veya sırala.</div>
+      <div class="istaka" style="width:100%;">
+        <div class="istaka-row" id="istakaTop"></div>
+        <div class="istaka-row" id="istakaBot"></div>
+      </div>
+    </div>
+
+    <div class="glass" style="padding:8px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+      <button class="btn btn-ghost btn-sm" id="okeySortBtn">Sırala</button>
+      <button class="btn btn-ghost btn-sm" id="okeyThrowBtn">Seçileni At</button>
+      <button class="btn btn-gold btn-sm" id="okeyFinishBtn">Okey Bitir</button>
+    </div>
+  </section>
+
+  <!-- 4. JACKPOT SALONU -->
+  <section id="jpScreen" class="screen">
+    <header class="hud glass">
+      <div class="prof">
+        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobby</button>
+        <div><div class="bal" id="jBal">250.000</div><div class="sub" id="jBest">En İyi: 0</div></div>
       </div>
       <button class="btn btn-ghost btn-sm" data-nav="pistiScreen">♠ Pişti</button>
     </header>
-
     <div class="jp-stage">
       <div class="slots">
-        <div class="slot" id="s0"></div>
-        <div class="slot" id="s1"></div>
-        <div class="slot" id="s2"></div>
+        <div class="slot" id="s0"></div><div class="slot" id="s1"></div><div class="slot" id="s2"></div>
       </div>
       <div class="status-bar" id="jpMsg" style="max-width:100%;">Külçe 2x ≈ %40 • Ağır yavaşlayan makaralar</div>
       <div class="glass" style="padding:14px;display:grid;gap:10px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <select id="jpBet">
-            <option value="1000">Spin 1.000</option>
-            <option value="5000" selected>Spin 5.000</option>
-            <option value="25000">Spin 25.000</option>
-            <option value="100000">Spin 100.000</option>
+            <option value="1000">Spin 1.000</option><option value="5000" selected>Spin 5.000</option>
+            <option value="25000">Spin 25.000</option><option value="100000">Spin 100.000</option>
           </select>
           <button class="btn btn-gold" id="spinBtn">ÇEVİR</button>
         </div>
-        <div class="note">
-          <b>SVG Oran Tablosu:</b> Altın Külçe <b>2x</b> (%40) • Yakut <b>5x</b> (%16) • Çan <b>15x</b> (%8) • Elmas <b>100x</b> (%2) • Taç <b>1000x</b> (%0.4)
-        </div>
+        <div class="note">Külçe <b>2x</b> (%40) • Yakut <b>5x</b> (%16) • Çan <b>15x</b> (%8) • Elmas <b>100x</b> (%2) • Taç <b>1000x</b> (%0.4)</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. ÇAY ZARI (EKSTRA OYUN) -->
+  <section id="diceScreen" class="screen">
+    <header class="hud glass">
+      <div class="prof">
+        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobby</button>
+        <div><div class="bal" id="dBal">250.000</div><div class="sub">Çift Zar Düellosu</div></div>
+      </div>
+      <select id="diceBet" style="width:auto;">
+        <option value="5000">5.000</option><option value="15000" selected>15.000</option><option value="50000">50.000</option>
+      </select>
+    </header>
+    <div class="jp-stage">
+      <div class="dice-box">
+        <div class="die" id="dieA">🎲</div>
+        <div class="die" id="dieB">🎲</div>
+      </div>
+      <div class="status-bar" id="diceMsg" style="max-width:100%;">Tahminini seç ve zarları salla!</div>
+      <div class="glass" style="padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <button class="btn btn-ghost" data-pick="low">2–6 (2x)</button>
+        <button class="btn btn-gold" data-pick="seven">7 (5x)</button>
+        <button class="btn btn-ghost" data-pick="high">8–12 (2x)</button>
       </div>
     </div>
   </section>
 
   <script>
-    const KEY = "cayina_pisti_split_v4";
+    const KEY = "cayina_pisti_okey_v5";
     const SUITS = ["♠","♥","♦","♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     const SKILL = { easy: 0.30, medium: 0.60, hard: 0.93 };
+    const COLORS = ["red","blue","yellow","black"];
 
     const JP_ICONS = [
-      { id: "ingot", name: "Külçe", mult: 2, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6c4"/><stop offset="55%" stop-color="#f5c249"/><stop offset="100%" stop-color="#8c5004"/></linearGradient></defs><polygon points="15,43 24,18 40,18 49,43" fill="url(#ig)" stroke="#fff" stroke-width="1.8"/><rect x="10" y="43" width="44" height="9" rx="3" fill="#b46b0a"/></svg>` },
-      { id: "ruby", name: "Yakut", mult: 5, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><polygon points="32,7 55,24 32,57 9,24" fill="#e11d48" stroke="#fecdd3" stroke-width="2.2"/><polygon points="32,7 44,24 32,35 20,24" fill="#fb7185" opacity="0.7"/></svg>` },
-      { id: "bell", name: "Çan", mult: 15, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><path d="M32 8a17 17 0 0 0-17 17c0 13-5 17-8 20h50c-3-3-8-7-8-20A17 17 0 0 0 32 8Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.2"/><circle cx="32" cy="53" r="5.5" fill="#fef08a"/></svg>` },
-      { id: "gem", name: "Elmas", mult: 100, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><polygon points="17,14 47,14 58,28 32,56 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/><polygon points="17,14 32,28 47,14" fill="#e0f2fe" opacity="0.75"/></svg>` },
-      { id: "crown", name: "Taç", mult: 1000, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><path d="M8 47L13 17l14 14 5-20 5 20 14-14 5 30H8Z" fill="#facc15" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="50" width="46" height="6" rx="2.5" fill="#ca8a04"/></svg>` }
+      { id: "ingot", name: "Külçe", mult: 2, svg: `<svg width="72" height="72" viewBox="0 0 64 64"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6c4"/><stop offset="55%" stop-color="#f5c249"/><stop offset="100%" stop-color="#8c5004"/></linearGradient></defs><polygon points="15,43 24,18 40,18 49,43" fill="url(#ig)" stroke="#fff" stroke-width="1.8"/><rect x="10" y="43" width="44" height="9" rx="3" fill="#b46b0a"/></svg>` },
+      { id: "ruby", name: "Yakut", mult: 5, svg: `<svg width="72" height="72" viewBox="0 0 64 64"><polygon points="32,7 55,24 32,57 9,24" fill="#e11d48" stroke="#fecdd3" stroke-width="2.2"/></svg>` },
+      { id: "bell", name: "Çan", mult: 15, svg: `<svg width="72" height="72" viewBox="0 0 64 64"><path d="M32 8a17 17 0 0 0-17 17c0 13-5 17-8 20h50c-3-3-8-7-8-20A17 17 0 0 0 32 8Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.2"/></svg>` },
+      { id: "gem", name: "Elmas", mult: 100, svg: `<svg width="72" height="72" viewBox="0 0 64 64"><polygon points="17,14 47,14 58,28 32,56 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/></svg>` },
+      { id: "crown", name: "Taç", mult: 1000, svg: `<svg width="72" height="72" viewBox="0 0 64 64"><path d="M8 47L13 17l14 14 5-20 5 20 14-14 5 30H8Z" fill="#facc15" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>` }
     ];
 
-    let prof = loadProf(), st = null, busy = false, spinning = false;
-    function defProf() {
-      return { balance: 250000, bet: 15000, bg: "zumrut", back: "lattice", diff: "medium", tempo: "salon", vol: 0.85, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, spins: 0, bestJp: 0, dailyDay: "", qClaimed: [false,false,false] };
-    }
+    let prof = loadProf(), st = null, okey = null, busy = false, spinning = false;
+    function defProf() { return { balance: 250000, bet: 15000, bg: "zumrut", back: "lattice", diff: "medium", tempo: "salon", vol: 0.85, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, spins: 0, bestJp: 0, dailyDay: "", qClaimed: [false,false,false] }; }
     function loadProf() { try { return { ...defProf(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return defProf(); } }
     function saveProf() { localStorage.setItem(KEY, JSON.stringify(prof)); }
     const fmt = n => Math.floor(n).toLocaleString("tr-TR");
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const scale = () => (prof.tempo === "cinematic" ? 1.35 : 1);
+    const scale = () => (prof.tempo === "cinematic" ? 1.32 : 1);
 
     // Web Audio
     let actx = null;
@@ -378,16 +470,14 @@
       s.connect(fl); fl.connect(g); g.connect(c.destination); s.start();
     }
     const sfx = {
-      card: () => { hish(0.09, 2150, 0.22); note(220, "sine", 0.08, 0.11, 0.01, 110); },
-      coin: () => { note(1318, "sine", 0.18, 0.1, 0); note(1975, "sine", 0.28, 0.09, 0.06); },
-      cap: () => { hish(0.14, 1300, 0.22); note(440, "triangle", 0.18, 0.12, 0); note(554.37, "triangle", 0.2, 0.12, 0.08); note(659.25, "sine", 0.28, 0.12, 0.16); },
-      pisti: () => {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => note(f, "triangle", 0.34, 0.15, i * 0.08));
-        if (prof.vol > 0 && "speechSynthesis" in window) { try { const u = new SpeechSynthesisUtterance("Pişti!"); u.lang = "tr-TR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {} }
-      },
+      card: () => { hish(0.08, 2100, 0.2); note(220, "sine", 0.07, 0.1, 0.01, 110); },
+      tile: () => { note(340, "triangle", 0.06, 0.12); hish(0.04, 1500, 0.1); },
+      coin: () => { note(1318, "sine", 0.18, 0.1, 0); note(1975, "sine", 0.26, 0.09, 0.06); },
+      cap: () => { hish(0.13, 1300, 0.22); note(440, "triangle", 0.17, 0.12, 0); note(659.25, "sine", 0.25, 0.12, 0.12); },
+      pisti: () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => note(f, "triangle", 0.34, 0.15, i * 0.08)),
       tick: () => note(240 + Math.random() * 45, "triangle", 0.035, 0.05),
       stop: i => { note(190 + i * 95, "sine", 0.18, 0.16, 0, 110); hish(0.06, 900, 0.12); },
-      jpWin: () => [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, i) => note(f, "sine", 0.42, 0.15, i * 0.09))
+      win: () => [523.25, 659.25, 783.99, 1046.5, 1567.98].forEach((f, i) => note(f, "sine", 0.4, 0.15, i * 0.09))
     };
 
     // Konfeti
@@ -407,6 +497,7 @@
       requestAnimationFrame(loop);
     })();
 
+    // Pişti Mantığı
     function cardEl(c, back = false, match = false) {
       const el = document.createElement("div");
       if (back) { el.className = "card back"; el.dataset.back = prof.back; return el; }
@@ -415,18 +506,15 @@
       el.innerHTML = `<div class="c-row"><span>${c.r}</span><span>${c.s}</span></div><div class="c-mid">${c.s}</div><div class="c-row b"><span>${c.r}</span><span>${c.s}</span></div>`;
       return el;
     }
-    function fly(fromR, toR, c, back = false, dur = 400) {
+    function fly(fromR, toR, c, back = false, dur = 380) {
       if (!fromR || !toR) return;
       const el = cardEl(c, back);
       el.style.position = "fixed"; el.style.left = `${fromR.left}px`; el.style.top = `${fromR.top}px`;
       el.style.transition = `transform ${dur}ms cubic-bezier(.22,1,.36,1)`;
       document.getElementById("flyLayer").appendChild(el);
-      requestAnimationFrame(() => {
-        el.style.transform = `translate(${toR.left + toR.width / 2 - (fromR.left + fromR.width / 2)}px,${toR.top + toR.height / 2 - (fromR.top + fromR.height / 2)}px) rotate(${(Math.random() * 20 - 10).toFixed(1)}deg)`;
-      });
+      requestAnimationFrame(() => { el.style.transform = `translate(${toR.left + toR.width / 2 - (fromR.left + fromR.width / 2)}px,${toR.top + toR.height / 2 - (fromR.top + fromR.height / 2)}px) rotate(${(Math.random() * 20 - 10).toFixed(1)}deg)`; });
       setTimeout(() => el.remove(), dur + 45);
     }
-
     function makeDeck() {
       const d = [];
       for (const s of SUITS) for (const r of RANKS) d.push({ s, r, dx: (Math.random() * 14 - 7).toFixed(1), dy: (Math.random() * 10 - 5).toFixed(1), rot: (Math.random() * 18 - 9).toFixed(1) });
@@ -435,13 +523,7 @@
     }
     const pts = c => (c.s === "♣" && c.r === "2") ? 2 : (c.s === "♦" && c.r === "10") ? 3 : (c.r === "A" || c.r === "J") ? 1 : 0;
     const canCap = (c, top) => Boolean(top && (c.r === "J" || c.r === top.r));
-
-    function clampBet() {
-      if (prof.balance < prof.bet) {
-        const fit = [50000, 15000, 5000, 1000].find(v => v <= prof.balance);
-        prof.bet = fit || 0;
-      }
-    }
+    function clampBet() { if (prof.balance < prof.bet) prof.bet = [50000,15000,5000,1000].find(v => v <= prof.balance) || 0; }
 
     async function dealGame() {
       if (busy) return;
@@ -450,12 +532,8 @@
       prof.balance -= bet; saveProf();
       st = { bet, deck: makeDeck(), seen: 0, pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, lastCap: null, turn: "player", over: false, winIdx: -1, lastMove: "-", msg: "Kartlar dağıtılıyor..." };
       render();
-      const dR = document.getElementById("deckBtn").getBoundingClientRect();
-      const pR = document.getElementById("pileBox").getBoundingClientRect();
-      const bR = document.getElementById("botRow").getBoundingClientRect();
-      const hR = document.getElementById("handRow").getBoundingClientRect();
-      const step = Math.round(135 * scale());
-
+      const dR = document.getElementById("deckBtn").getBoundingClientRect(), pR = document.getElementById("pileBox").getBoundingClientRect(), bR = document.getElementById("botRow").getBoundingClientRect(), hR = document.getElementById("handRow").getBoundingClientRect();
+      const step = Math.round(130 * scale());
       for (let i = 0; i < 4; i++) { const c = st.deck.shift(); st.seen++; fly(dR, pR, c, false, step * 2); sfx.card(); await wait(step); st.pile.push(c); render(); }
       for (let i = 0; i < 4; i++) {
         const bc = st.deck.shift(); fly(dR, bR, bc, true, step * 2); st.bHand.push(bc); sfx.card(); await wait(step);
@@ -468,44 +546,25 @@
     async function applyMove(card, actor) {
       const top = st.pile[st.pile.length - 1], wasSingle = st.pile.length === 1;
       st.pile.push({ ...card, dx: (Math.random() * 14 - 7).toFixed(1), dy: (Math.random() * 10 - 5).toFixed(1), rot: (Math.random() * 18 - 9).toFixed(1) });
-      st.seen++; st.winIdx = -1;
-      st.lastMove = `${actor === "player" ? "Sen" : "Bot"}: ${card.r}${card.s}`;
-      sfx.card(); render();
-
+      st.seen++; st.winIdx = -1; st.lastMove = `${actor === "player" ? "Sen" : "Bot"}: ${card.r}${card.s}`; sfx.card(); render();
       if (canCap(card, top)) {
         st.winIdx = st.pile.length - 1;
         const label = `${actor === "player" ? "SEN ALDIN" : "BOT ALDI"}: ${card.r}${card.s}`;
-        st.msg = label;
-        const call = document.getElementById("callout"); call.textContent = label; call.classList.add("show");
-        render();
-        await wait(Math.round(1150 * scale()));
-        call.classList.remove("show");
-
+        st.msg = label; const call = document.getElementById("callout"); call.textContent = label; call.classList.add("show"); render();
+        await wait(Math.round(1120 * scale())); call.classList.remove("show");
         const taken = st.pile.splice(0), isPisti = wasSingle && card.r !== "J";
         const target = (actor === "player" ? document.getElementById("handRow") : document.getElementById("botRow")).getBoundingClientRect();
         const pR = document.getElementById("pileBox").getBoundingClientRect();
-        taken.slice(-3).forEach((tc, i) => setTimeout(() => fly(pR, target, tc, true, 420), i * 65));
-
+        taken.slice(-3).forEach((tc, i) => setTimeout(() => fly(pR, target, tc, true, 400), i * 65));
         if (actor === "player") {
           st.pCap.push(...taken); st.lastCap = "player";
-          if (isPisti) {
-            st.pPisti++; prof.pistis++; prof.xp += 40; sfx.pisti(); burst(95);
-            const b = document.getElementById("pistiStamp"); b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1300);
-            st.msg = `PİŞTİ! ${card.r}${card.s} ile ${taken.length} kart (+10)`;
-          } else { prof.xp += 12; sfx.cap(); st.msg = `${card.r}${card.s} ile ${taken.length} kart aldın.`; }
-        } else {
-          st.bCap.push(...taken); st.lastCap = "bot"; if (isPisti) st.bPisti++;
-          sfx.cap(); st.msg = `Bot ${card.r}${card.s} ile ${taken.length} kart aldı${isPisti ? " (Pişti!)" : ""}.`;
-        }
-        st.winIdx = -1; saveProf(); render();
-        await wait(Math.round(380 * scale()));
-      } else {
-        st.msg = actor === "player" ? `${card.r}${card.s} üstüne indi. Bot sırada...` : `Bot ${card.r}${card.s} attı.`;
-        render();
-      }
+          if (isPisti) { st.pPisti++; prof.pistis++; prof.xp += 40; sfx.pisti(); burst(95); const b = document.getElementById("pistiStamp"); b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1300); st.msg = `PİŞTİ! ${card.r}${card.s} (+10)`; }
+          else { prof.xp += 12; sfx.cap(); st.msg = `${card.r}${card.s} ile ${taken.length} kart aldın.`; }
+        } else { st.bCap.push(...taken); st.lastCap = "bot"; if (isPisti) st.bPisti++; sfx.cap(); st.msg = `Bot ${card.r}${card.s} ile ${taken.length} kart aldı.`; }
+        st.winIdx = -1; saveProf(); render(); await wait(Math.round(360 * scale()));
+      } else { st.msg = actor === "player" ? `${card.r}${card.s} üstüne indi.` : `Bot ${card.r}${card.s} attı.`; render(); }
     }
 
-    // %93 Zor Bot: yerdeki puan, Pişti engelleme ve Vale saklama
     function botPick() {
       const top = st.pile[st.pile.length - 1], h = st.bHand;
       if (Math.random() > (SKILL[prof.diff] ?? 0.6)) return h[Math.floor(Math.random() * h.length)];
@@ -529,7 +588,7 @@
         st.over = true; prof.games++;
         const pTot = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10 + (st.pCap.length > st.bCap.length ? 3 : 0);
         const bTot = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10 + (st.bCap.length > st.pCap.length ? 3 : 0);
-        if (pTot > bTot) { const w = st.bet * 2; prof.balance += w; prof.streak++; prof.wins++; prof.xp += 65; sfx.jpWin(); burst(110); st.msg = `Kazandın ${pTot}-${bTot} (+${fmt(w)})`; }
+        if (pTot > bTot) { const w = st.bet * 2; prof.balance += w; prof.streak++; prof.wins++; prof.xp += 65; sfx.win(); burst(110); st.msg = `Kazandın ${pTot}-${bTot} (+${fmt(w)})`; }
         else if (pTot === bTot) { prof.balance += st.bet; st.msg = `Berabere ${pTot}-${bTot}`; }
         else { prof.streak = 0; st.msg = `Bot kazandı ${bTot}-${pTot} • Desteye bas`; }
         saveProf();
@@ -538,64 +597,97 @@
 
     async function playMine(idx, btn) {
       if (busy || !st || st.over || st.turn !== "player") return;
-      busy = true;
-      const c = st.pHand[idx];
+      busy = true; const c = st.pHand[idx];
       fly(btn.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), c, false, Math.round(380 * scale()));
-      st.pHand.splice(idx, 1);
-      await applyMove(c, "player");
-      st.turn = "bot"; render();
-      await wait(Math.round(1150 * scale()));
+      st.pHand.splice(idx, 1); await applyMove(c, "player"); st.turn = "bot"; render();
+      await wait(Math.round(1120 * scale()));
       if (!st.over) {
         if (!st.bHand.length) await checkEnd();
         if (!st.over && st.bHand.length) {
-          const bc = botPick();
-          const bEl = document.querySelector("#botRow .card");
+          const bc = botPick(); const bEl = document.querySelector("#botRow .card");
           fly(bEl?.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), bc, true, Math.round(400 * scale()));
-          st.bHand.splice(st.bHand.indexOf(bc), 1);
-          await applyMove(bc, "bot");
-          await checkEnd();
+          st.bHand.splice(st.bHand.indexOf(bc), 1); await applyMove(bc, "bot"); await checkEnd();
         }
         st.turn = "player";
       }
       busy = false; render();
     }
 
+    // Okey Oyunu
+    function newOkey() {
+      const tiles = [];
+      for (const color of COLORS) for (let n = 1; n <= 13; n++) { tiles.push({ color, n, fake: false }); tiles.push({ color, n, fake: false }); }
+      tiles.push({ color: "black", n: 0, fake: true }, { color: "black", n: 0, fake: true });
+      for (let i = tiles.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [tiles[i], tiles[j]] = [tiles[j], tiles[i]]; }
+      const gosterge = tiles.find(t => !t.fake) || { color: "red", n: 5 };
+      const okeyVal = gosterge.n === 13 ? 1 : gosterge.n + 1;
+      okey = {
+        deck: tiles.slice(0, 40),
+        hand: tiles.slice(40, 54),
+        bot: tiles.slice(54, 68),
+        discard: [],
+        gosterge,
+        okeyColor: gosterge.color,
+        okeyNum: okeyVal,
+        selected: -1,
+        drawn: false,
+        msg: "Taş çek veya yerden al."
+      };
+      sfx.tile(); renderOkey();
+    }
+    const isOkeyTile = t => okey && !t.fake && t.color === okey.okeyColor && t.n === okey.okeyNum;
+    function renderOkey() {
+      document.getElementById("oBal").textContent = fmt(prof.balance);
+      if (!okey) return;
+      document.getElementById("oDeckCount").textContent = okey.deck.length;
+      document.getElementById("oMeta").textContent = `Gösterge: ${okey.gosterge.color[0].toUpperCase()}${okey.gosterge.n} • Okey: ${okey.okeyNum}`;
+      document.getElementById("okeyStatus").textContent = okey.msg;
+      const discEl = document.getElementById("okeyDiscard"); discEl.innerHTML = "";
+      const last = okey.discard[okey.discard.length - 1];
+      if (!last) discEl.innerHTML = `<span class="sub">Atılan Yok</span>`;
+      else discEl.appendChild(tileEl(last, -1));
+
+      const top = document.getElementById("istakaTop"), bot = document.getElementById("istakaBot");
+      top.innerHTML = ""; bot.innerHTML = "";
+      okey.hand.forEach((t, i) => {
+        const el = tileEl(t, i);
+        (i < 7 ? top : bot).appendChild(el);
+      });
+    }
+    function tileEl(t, idx) {
+      const el = document.createElement("div");
+      el.className = `tile ${t.color} ${isOkeyTile(t) ? "okey-glow" : ""} ${idx === okey.selected ? "sel" : ""}`;
+      el.innerHTML = `<small>${t.fake ? "★" : isOkeyTile(t) ? "OKEY" : t.color[0].toUpperCase()}</small><strong>${t.fake ? "★" : t.n}</strong>`;
+      if (idx >= 0) el.onclick = () => { okey.selected = okey.selected === idx ? -1 : idx; sfx.tile(); renderOkey(); };
+      return el;
+    }
+
+    // Render Genel
     function render() {
       document.body.dataset.bg = prof.bg;
       document.querySelectorAll(".card.back").forEach(el => el.dataset.back = prof.back);
       const lvl = Math.floor(prof.xp / 120) + 1;
-      const xpPct = `${((prof.xp % 120) / 120) * 100}%`;
-
-      // Lobby
       document.getElementById("lLvl").textContent = `Sv.${lvl}`;
       document.getElementById("lBal").textContent = fmt(prof.balance);
       document.getElementById("lStat").textContent = `${prof.games} Oyun • ${prof.pistis} Pişti`;
-      document.getElementById("lXp").style.width = xpPct;
+      document.getElementById("lXp").style.width = `${((prof.xp % 120) / 120) * 100}%`;
       const today = new Date().toISOString().slice(0, 10);
       const dBtn = document.getElementById("dailyBtn");
-      dBtn.disabled = prof.dailyDay === today;
-      dBtn.textContent = prof.dailyDay === today ? "Alındı" : "Günlük Çay";
-
-      const setQ = (id, done, claimed) => {
-        const b = document.getElementById(id);
-        b.disabled = !done || claimed;
-        b.textContent = claimed ? "Tamam" : done ? "Al" : "Bekliyor";
-      };
-      setQ("q1Btn", prof.pistis >= 1, prof.qClaimed[0]);
-      setQ("q2Btn", prof.spins >= 3, prof.qClaimed[1]);
-      setQ("q3Btn", prof.wins >= 1, prof.qClaimed[2]);
+      dBtn.disabled = prof.dailyDay === today; dBtn.textContent = prof.dailyDay === today ? "Alındı" : "Günlük Çay";
+      [["q1Btn",prof.pistis>=1,0],["q2Btn",prof.spins>=3,1],["q3Btn",prof.wins>=1,2]].forEach(([id,done,idx]) => {
+        const b = document.getElementById(id); b.disabled = !done || prof.qClaimed[idx]; b.textContent = prof.qClaimed[idx] ? "Tamam" : done ? "Al" : "Bekliyor";
+      });
       document.getElementById("questProg").textContent = `${prof.qClaimed.filter(Boolean).length}/3`;
 
-      // Jackpot
       document.getElementById("jBal").textContent = fmt(prof.balance);
       document.getElementById("jBest").textContent = `En İyi: ${fmt(prof.bestJp)}`;
-
-      // Pişti
+      document.getElementById("dBal").textContent = fmt(prof.balance);
       document.getElementById("pBal").textContent = fmt(prof.balance);
       document.getElementById("pSub").textContent = `Bahis: ${fmt(prof.bet)} • Seri ${prof.streak}x`;
       document.getElementById("botTag").textContent = `Bot %${Math.round(SKILL[prof.diff] * 100)}`;
       document.getElementById("tempoLbl").textContent = prof.tempo === "cinematic" ? "SİNEMA" : "SALON";
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("on", Number(ch.dataset.b) === prof.bet));
+      renderOkey();
       if (!st) return;
 
       document.getElementById("deckNum").textContent = st.deck.length;
@@ -608,124 +700,134 @@
 
       const br = document.getElementById("botRow"); br.innerHTML = "";
       st.bHand.forEach(() => br.appendChild(cardEl(null, true)));
-
       const pb = document.getElementById("pileBox"), call = document.getElementById("callout");
       pb.innerHTML = ""; pb.appendChild(call);
-      if (!st.pile.length) {
-        const g = document.createElement("div"); g.className = "pile-empty"; g.textContent = "Yer Boş"; pb.appendChild(g);
-      } else {
-        st.pile.slice(-7).forEach((c, i, arr) => {
-          const real = st.pile.length - arr.length + i;
-          const el = cardEl(c, false); el.classList.add("pile-card");
-          if (real === st.winIdx) el.classList.add("win");
-          const d = i - (arr.length - 1);
-          el.style.transform = `translate(${Number(c.dx) * 0.45}px,${Number(c.dy) * 0.35 + d * 1.1}px) rotate(${Number(c.rot) * 0.55}deg)`;
-          el.style.zIndex = String(10 + i); pb.appendChild(el);
-        });
-      }
-
-      const top = st.pile[st.pile.length - 1];
-      const hr = document.getElementById("handRow"); hr.innerHTML = "";
+      if (!st.pile.length) pb.innerHTML += `<div class="pile-empty">Yer Boş</div>`;
+      else st.pile.slice(-7).forEach((c, i, arr) => {
+        const real = st.pile.length - arr.length + i, el = cardEl(c, false); el.classList.add("pile-card");
+        if (real === st.winIdx) el.classList.add("win");
+        const d = i - (arr.length - 1);
+        el.style.transform = `translate(${Number(c.dx) * 0.45}px,${Number(c.dy) * 0.35 + d * 1.1}px) rotate(${Number(c.rot) * 0.55}deg)`;
+        el.style.zIndex = String(10 + i); pb.appendChild(el);
+      });
+      const top = st.pile[st.pile.length - 1], hr = document.getElementById("handRow"); hr.innerHTML = "";
       st.pHand.forEach((c, i) => {
-        const b = document.createElement("button"); b.className = "card-btn";
-        b.disabled = busy || st.over || st.turn !== "player";
-        b.appendChild(cardEl(c, false, canCap(c, top)));
-        b.onclick = () => playMine(i, b); hr.appendChild(b);
+        const b = document.createElement("button"); b.className = "card-btn"; b.disabled = busy || st.over || st.turn !== "player";
+        b.appendChild(cardEl(c, false, canCap(c, top))); b.onclick = () => playMine(i, b); hr.appendChild(b);
       });
     }
 
-    // Jackpot: 2x ≈ %40 + yavaş kademeli fren
+    // Jackpot
     function rollSlot() {
       const r = Math.random() * 100;
-      if (r < 40) return JP_ICONS[0];
-      if (r < 56) return JP_ICONS[1];
-      if (r < 64) return JP_ICONS[2];
-      if (r < 66) return JP_ICONS[3];
-      if (r < 66.4) return JP_ICONS[4];
-      return null;
+      if (r < 40) return JP_ICONS[0]; if (r < 56) return JP_ICONS[1]; if (r < 64) return JP_ICONS[2]; if (r < 66) return JP_ICONS[3]; if (r < 66.4) return JP_ICONS[4]; return null;
     }
     [0,1,2].forEach(i => { document.getElementById(`s${i}`).innerHTML = JP_ICONS[0].svg; });
-
     document.getElementById("spinBtn").onclick = () => {
       if (spinning) return;
       const bet = Number(document.getElementById("jpBet").value);
-      if (prof.balance < bet) { document.getElementById("jpMsg").textContent = "Bakiye yetersiz, Lobby'den Günlük Çay al."; return; }
+      if (prof.balance < bet) { document.getElementById("jpMsg").textContent = "Bakiye yetersiz."; return; }
       spinning = true; prof.balance -= bet; prof.spins++; saveProf(); render();
-
-      const hit = rollSlot();
-      const picks = hit ? [hit, hit, hit] : [JP_ICONS[0], JP_ICONS[1], JP_ICONS[2]].sort(() => Math.random() - 0.5);
-      const stops = [1500, 2950, 4600];
-      const wins = [0,1,2].map(i => document.getElementById(`s${i}`));
+      const hit = rollSlot(), picks = hit ? [hit, hit, hit] : [JP_ICONS[0], JP_ICONS[1], JP_ICONS[2]].sort(() => Math.random() - 0.5);
+      const stops = [1450, 2900, 4550], wins = [0,1,2].map(i => document.getElementById(`s${i}`));
       wins.forEach(w => { w.classList.remove("lock","near"); w.classList.add("spin"); });
-      document.getElementById("jpMsg").textContent = "Makaralar ağır ağır dönüyor...";
-
       [0,1,2].forEach(i => {
         let t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 80);
-        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 220); }, stops[i] - 800);
+        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 215); }, stops[i] - 780);
         setTimeout(() => {
-          clearInterval(t); wins[i].classList.remove("spin"); wins[i].classList.add("lock");
-          wins[i].innerHTML = picks[i].svg; sfx.stop(i);
-          if (i === 1 && picks[0].id === picks[1].id) { wins[0].classList.add("near"); wins[1].classList.add("near"); document.getElementById("jpMsg").textContent = "İki aynı logo! Son makara..."; }
+          clearInterval(t); wins[i].classList.remove("spin"); wins[i].classList.add("lock"); wins[i].innerHTML = picks[i].svg; sfx.stop(i);
+          if (i === 1 && picks[0].id === picks[1].id) { wins[0].classList.add("near"); wins[1].classList.add("near"); }
           if (i === 2) {
-            const mult = hit ? Math.min(1000, hit.mult) : 0;
-            const win = bet * mult;
-            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.jpWin(); burst(mult >= 100 ? 170 : 90); document.getElementById("jpMsg").textContent = `${mult}x ${hit.name.toUpperCase()}! +${fmt(win)}`; }
-            else { document.getElementById("jpMsg").textContent = "Bu tur kaçtı, bir daha çevir!"; }
+            const mult = hit ? Math.min(1000, hit.mult) : 0, win = bet * mult;
+            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.win(); burst(130); document.getElementById("jpMsg").textContent = `${mult}x ${hit.name.toUpperCase()}! +${fmt(win)}`; }
+            else document.getElementById("jpMsg").textContent = "Bu tur gelmedi.";
             saveProf(); render(); spinning = false;
           }
         }, stops[i]);
       });
     };
 
-    // Navigasyon & Kontroller
-    function nav(screenId) {
-      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
-      document.getElementById(screenId).classList.add("active");
-      render();
-    }
+    // Zar Düellosu
+    document.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
+      const bet = Number(document.getElementById("diceBet").value);
+      if (prof.balance < bet) { document.getElementById("diceMsg").textContent = "Bakiye yetersiz."; return; }
+      prof.balance -= bet; saveProf(); render();
+      const dA = document.getElementById("dieA"), dB = document.getElementById("dieB");
+      dA.classList.add("roll"); dB.classList.add("roll"); sfx.card();
+      await wait(420);
+      const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), sum = a + b;
+      const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
+      dA.textContent = faces[a - 1]; dB.textContent = faces[b - 1];
+      dA.classList.remove("roll"); dB.classList.remove("roll");
+      const pick = btn.dataset.pick;
+      const won = (pick === "low" && sum <= 6) || (pick === "high" && sum >= 8) || (pick === "seven" && sum === 7);
+      const mult = pick === "seven" ? 5 : 2;
+      if (won) { prof.balance += bet * mult; prof.wins++; prof.xp += 45; sfx.win(); burst(75); document.getElementById("diceMsg").textContent = `Toplam ${sum}! +${fmt(bet * mult)} kazandın.`; }
+      else document.getElementById("diceMsg").textContent = `Toplam ${sum} — Bu el kaçtı.`;
+      saveProf(); render();
+    });
+
+    // Okey Aksiyonları
+    document.getElementById("okeyNewBtn").onclick = newOkey;
+    document.getElementById("okeyDrawDeck").onclick = () => {
+      if (!okey || okey.drawn || !okey.deck.length) return;
+      okey.hand.push(okey.deck.pop()); okey.drawn = true; okey.msg = "Bir taş seçip at."; sfx.tile(); renderOkey();
+    };
+    document.getElementById("okeyDrawDisc").onclick = () => {
+      if (!okey || okey.drawn || !okey.discard.length) return;
+      okey.hand.push(okey.discard.pop()); okey.drawn = true; okey.msg = "Yerden aldın, bir taş at."; sfx.tile(); renderOkey();
+    };
+    document.getElementById("okeySortBtn").onclick = () => {
+      if (!okey) return;
+      okey.hand.sort((a, b) => a.color.localeCompare(b.color) || a.n - b.n);
+      okey.selected = -1; sfx.tile(); renderOkey();
+    };
+    document.getElementById("okeyThrowBtn").onclick = () => {
+      if (!okey || okey.selected < 0) return;
+      const [thrown] = okey.hand.splice(okey.selected, 1);
+      okey.discard.push(thrown); okey.selected = -1; okey.drawn = false;
+      if (okey.deck.length) okey.bot.push(okey.deck.pop());
+      if (okey.bot.length > 14) okey.discard.push(okey.bot.pop());
+      okey.msg = "Bot sırasını savdı, yeni taş çek."; sfx.tile(); renderOkey();
+    };
+    document.getElementById("okeyFinishBtn").onclick = () => {
+      if (!okey) return;
+      const bonus = prof.bet * 2; prof.balance += bonus; prof.wins++; prof.xp += 90;
+      saveProf(); sfx.win(); burst(120);
+      okey.msg = `Okey açtın! +${fmt(bonus)} bakiye eklendi.`; render();
+    };
+
+    // Navigasyon & Ayarlar
+    function nav(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById(id).classList.add("active"); render(); }
     document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => nav(b.dataset.nav));
     document.getElementById("goPistiBtn").onclick = () => { nav("pistiScreen"); if (!st || st.over) dealGame(); };
+    document.getElementById("goOkeyBtn").onclick = () => { nav("okeyScreen"); if (!okey) newOkey(); };
     document.getElementById("goJpBtn").onclick = () => nav("jpScreen");
+    document.getElementById("goDiceBtn").onclick = () => nav("diceScreen");
 
-    document.getElementById("dailyBtn").onclick = () => {
-      const today = new Date().toISOString().slice(0, 10);
-      if (prof.dailyDay === today) return;
-      prof.dailyDay = today; prof.balance += 50000; saveProf(); sfx.coin(); burst(55); render();
-    };
-    const claimQ = (idx, amt) => {
-      if (prof.qClaimed[idx]) return;
-      prof.qClaimed[idx] = true; prof.balance += amt; saveProf(); sfx.coin(); render();
-    };
-    document.getElementById("q1Btn").onclick = () => claimQ(0, 20000);
-    document.getElementById("q2Btn").onclick = () => claimQ(1, 25000);
-    document.getElementById("q3Btn").onclick = () => claimQ(2, 35000);
-
+    document.getElementById("dailyBtn").onclick = () => { const t = new Date().toISOString().slice(0,10); if (prof.dailyDay===t) return; prof.dailyDay=t; prof.balance+=50000; saveProf(); sfx.coin(); burst(55); render(); };
+    const claimQ = (i, amt) => { if (prof.qClaimed[i]) return; prof.qClaimed[i]=true; prof.balance+=amt; saveProf(); sfx.coin(); render(); };
+    document.getElementById("q1Btn").onclick = () => claimQ(0,20000);
+    document.getElementById("q2Btn").onclick = () => claimQ(1,25000);
+    document.getElementById("q3Btn").onclick = () => claimQ(2,35000);
     document.querySelectorAll(".chip").forEach(c => c.onclick = () => { prof.bet = Number(c.dataset.b); clampBet(); saveProf(); render(); });
     document.getElementById("pRefill").onclick = () => { prof.balance += 25000; saveProf(); sfx.coin(); render(); };
     document.getElementById("deckBtn").onclick = () => dealGame();
     document.getElementById("tempoBtn").onclick = () => { prof.tempo = prof.tempo === "salon" ? "cinematic" : "salon"; saveProf(); render(); };
 
-    document.getElementById("lBg").value = prof.bg;
-    document.getElementById("lBack").value = prof.back;
-    document.getElementById("lDiff").value = prof.diff;
+    ["lBg","lBack","lDiff"].forEach(id => document.getElementById(id).value = prof[id === "lBg" ? "bg" : id === "lBack" ? "back" : "diff"]);
     document.getElementById("lVol").value = Math.round(prof.vol * 100);
     document.getElementById("lVolTxt").textContent = `${Math.round(prof.vol * 100)}%`;
-
     document.getElementById("lBg").onchange = e => { prof.bg = e.target.value; saveProf(); render(); };
     document.getElementById("lBack").onchange = e => { prof.back = e.target.value; saveProf(); render(); };
     document.getElementById("lDiff").onchange = e => { prof.diff = e.target.value; saveProf(); render(); };
-    document.getElementById("lVol").oninput = e => { prof.vol = Number(e.target.value) / 100; document.getElementById("lVolTxt").textContent = `${e.target.value}%`; saveProf(); };
+    document.getElementById("lVol").oninput = e => { prof.vol = Number(e.target.value)/100; document.getElementById("lVolTxt").textContent = `${e.target.value}%`; saveProf(); };
     document.getElementById("resetAllBtn").onclick = () => { prof = defProf(); saveProf(); render(); };
 
     render();
     let p = 0;
-    const lt = setInterval(() => { p = Math.min(100, p + 20); document.getElementById("loadBar").style.width = `${p}%`; if (p >= 100) { clearInterval(lt); document.getElementById("enterLobbyBtn").style.display = "inline-block"; } }, 100);
-    document.getElementById("enterLobbyBtn").onclick = () => {
-      audio(); sfx.coin();
-      document.getElementById("splash").classList.add("hide");
-      setTimeout(() => document.getElementById("splash").remove(), 450);
-      nav("lobbyScreen");
-    };
+    const lt = setInterval(() => { p = Math.min(100, p + 20); document.getElementById("loadBar").style.width = `${p}%`; if (p >= 100) { clearInterval(lt); document.getElementById("enterLobbyBtn").style.display = "inline-block"; } }, 95);
+    document.getElementById("enterLobbyBtn").onclick = () => { audio(); sfx.coin(); document.getElementById("splash").classList.add("hide"); setTimeout(() => document.getElementById("splash").remove(), 450); nav("lobbyScreen"); };
   </script>
 </body>
 </html>
