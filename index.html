@@ -11,19 +11,19 @@
       --gold: #f5c249; --gold-2: #fff1bc; --ink: #f4fbf8; --muted: #b8d8cb;
       --red: #d92638; --line: rgba(245, 194, 73, 0.36);
     }
-    body[data-bg="bordo"] { --bg-a: #6e172c; --bg-b: #3b0a17; --bg-c: #140307; }
-    body[data-bg="gece"] { --bg-a: #1c3563; --bg-b: #0d1b36; --bg-c: #050914; }
-    body[data-bg="altin"] { --bg-a: #3b3016; --bg-b: #1d1709; --bg-c: #090703; }
+    body[data-bg="bordo"] { --bg-a: #73182e; --bg-b: #3d0b18; --bg-c: #140307; }
+    body[data-bg="gece"] { --bg-a: #1d3869; --bg-b: #0d1c38; --bg-c: #050914; }
+    body[data-bg="altin"] { --bg-a: #423516; --bg-b: #1e1809; --bg-c: #090703; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-c); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
 
     .bg {
       position: fixed; inset: 0; z-index: 0;
-      background: radial-gradient(circle at 50% 42%, var(--bg-a) 0%, var(--bg-b) 58%, var(--bg-c) 100%);
+      background: radial-gradient(circle at 50% 40%, var(--bg-a) 0%, var(--bg-b) 58%, var(--bg-c) 100%);
       transition: background .45s ease;
     }
-    .bg::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 115px rgba(0,0,0,0.78); pointer-events: none; }
+    .bg::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 120px rgba(0,0,0,0.78); pointer-events: none; }
     #fxCanvas { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
     #flyLayer { position: fixed; inset: 0; z-index: 65; pointer-events: none; }
 
@@ -33,61 +33,67 @@
       background: radial-gradient(circle at 50% 35%, var(--bg-a), var(--bg-c) 82%); transition: opacity .45s ease;
     }
     #splash.hide { opacity: 0; pointer-events: none; }
-    .loader { width: 220px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.15); overflow: hidden; }
+    .loader { width: 224px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.15); overflow: hidden; }
     .loader > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b07412, var(--gold), var(--gold-2)); transition: width .2s; }
 
-    /* Ana Masa */
-    .app {
-      position: relative; z-index: 10; width: 100%; max-width: 500px; height: 100dvh; margin: 0 auto;
-      padding: 9px; display: flex; flex-direction: column; justify-content: space-between; gap: 7px;
+    /* Ekran Yönetimi */
+    .screen {
+      position: relative; z-index: 10; width: 100%; max-width: 520px; height: 100dvh; margin: 0 auto;
+      padding: 10px; display: none; flex-direction: column; justify-content: space-between; gap: 8px;
     }
-    .hud {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      background: rgba(4, 18, 14, 0.88); border: 1px solid var(--line); border-radius: 18px; padding: 7px 11px;
-    }
-    .prof { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .screen.active { display: flex; }
+
+    .glass { background: rgba(4, 18, 14, 0.88); border: 1px solid var(--line); border-radius: 20px; backdrop-filter: blur(10px); }
+    .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
+    .prof { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .av {
-      width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--gold);
+      width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold);
       background: rgba(0,0,0,0.45); display: grid; place-items: center; font-weight: 900; font-size: 13px; position: relative; flex-shrink: 0;
     }
     .av span { position: absolute; bottom: -5px; background: #071913; border: 1px solid var(--gold); color: var(--gold); font-size: 8.5px; padding: 0 5px; border-radius: 99px; }
-    .bal { font-size: 15px; font-weight: 900; color: var(--gold-2); }
-    .sub { font-size: 10px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .scores { display: flex; gap: 10px; text-align: center; flex-shrink: 0; }
+    .bal { font-size: 16px; font-weight: 900; color: var(--gold-2); }
+    .sub { font-size: 10.5px; color: var(--muted); }
+    .xp-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; margin-top: 4px; }
+    .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, var(--gold)); width: 0; }
+
+    /* Lobby (Ana Sayfa) */
+    .lobby-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 11px; min-height: 0; overflow-y: auto; }
+    .hero { text-align: center; padding: 6px 0; }
+    .hero h1 { margin: 0; font-size: 32px; letter-spacing: -0.02em; background: linear-gradient(180deg, #fff, var(--gold-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .mode-card {
+      padding: 18px 14px; border-radius: 22px; border: 1.5px solid var(--line);
+      background: linear-gradient(160deg, rgba(255,255,255,0.12), rgba(0,0,0,0.45));
+      color: var(--ink); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 6px;
+      transition: transform .16s, border-color .2s;
+    }
+    .mode-card:active { transform: scale(0.97); }
+    .mode-card.gold { border-color: var(--gold); background: linear-gradient(160deg, rgba(245,194,73,0.22), rgba(0,0,0,0.52)); }
+    .mode-card b { font-size: 17px; color: var(--gold-2); }
+    .mode-card span { font-size: 11.5px; color: var(--muted); line-height: 1.35; }
+
+    .quest-box { padding: 12px; display: grid; gap: 7px; }
+    .quest-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 12px; }
+
+    /* Pişti Masa */
+    .scores { display: flex; gap: 10px; text-align: center; }
     .scores small { display: block; font-size: 9px; color: var(--muted); }
     .scores strong { font-size: 16px; }
-
-    .stage {
-      position: relative; flex: 1; min-height: 0;
-      display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 2px 0;
-    }
+    .stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 2px 0; }
     .bot-row { display: flex; gap: 6px; min-height: 76px; align-items: center; z-index: 5; }
-    .info-strip { display: flex; gap: 6px; align-items: center; z-index: 6; flex-wrap: wrap; justify-content: center; }
-    .tag {
-      font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
-      background: rgba(0,0,0,0.5); border: 1px solid var(--line); color: var(--gold-2);
-    }
+    .info-strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 6; }
+    .tag { font-size: 10.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.52); border: 1px solid var(--line); color: var(--gold-2); }
 
     .rail-l, .rail-r { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 20; }
     .rail-l { left: 2px; } .rail-r { right: 2px; }
     .deck-btn { position: relative; width: 54px; height: 78px; border: 0; background: transparent; padding: 0; cursor: pointer; }
     .deck-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.55); border-radius: 12px; }
-    .icon-btn { width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--line); background: rgba(5,18,14,0.9); color: var(--gold-2); font-size: 10px; font-weight: 800; cursor: pointer; }
+    .icon-btn { width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--line); background: rgba(5,18,14,0.92); color: var(--gold-2); font-size: 10px; font-weight: 800; cursor: pointer; }
 
-    /* Yığın: kesin üst üste */
-    .pile-box {
-      position: relative; width: 164px; height: 142px;
-      display: flex; align-items: center; justify-content: center; z-index: 12;
-    }
-    .pile-empty {
-      width: 84px; height: 122px; border-radius: 14px; border: 2px dashed rgba(255,241,188,0.28);
-      display: grid; place-items: center; font-size: 11px; color: rgba(255,255,255,0.65);
-    }
-    .pile-card {
-      position: absolute; left: 50%; top: 50%; margin: -61px 0 0 -42px;
-      width: 84px; height: 122px; transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .25s;
-    }
-    .pile-card.win { box-shadow: 0 0 0 3px var(--gold), 0 0 26px rgba(245,194,73,0.9) !important; z-index: 60 !important; }
+    .pile-box { position: relative; width: 164px; height: 142px; display: flex; align-items: center; justify-content: center; z-index: 12; }
+    .pile-empty { width: 84px; height: 122px; border-radius: 14px; border: 2px dashed rgba(255,241,188,0.28); display: grid; place-items: center; font-size: 11px; color: rgba(255,255,255,0.65); }
+    .pile-card { position: absolute; left: 50%; top: 50%; margin: -61px 0 0 -42px; width: 84px; height: 122px; transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .25s; }
+    .pile-card.win { box-shadow: 0 0 0 3px var(--gold), 0 0 26px rgba(245,194,73,0.92) !important; z-index: 60 !important; }
     .callout {
       position: absolute; top: -18px; left: 50%; transform: translateX(-50%) scale(0.8); z-index: 70;
       padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 900; white-space: nowrap;
@@ -95,12 +101,7 @@
     }
     .callout.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
-    .status-bar {
-      z-index: 30; font-size: 11.5px; font-weight: 800; color: var(--gold-2);
-      background: rgba(0,0,0,0.65); border: 1px solid var(--line);
-      padding: 5px 13px; border-radius: 999px; max-width: 90%; text-align: center;
-    }
-
+    .status-bar { z-index: 30; font-size: 11.5px; font-weight: 800; color: var(--gold-2); background: rgba(0,0,0,0.66); border: 1px solid var(--line); padding: 5px 13px; border-radius: 999px; max-width: 90%; text-align: center; }
     .pisti-stamp {
       position: fixed; left: 50%; top: 43%; z-index: 85; transform: translate(-50%,-50%) scale(0.2) rotate(-10deg); opacity: 0; pointer-events: none;
       padding: 13px 26px; border-radius: 18px; font-size: 34px; font-weight: 1000; color: #191003;
@@ -109,7 +110,6 @@
     }
     .pisti-stamp.show { opacity: 1; transform: translate(-50%,-50%) scale(1.06) rotate(-3deg); }
 
-    /* Şekilli Kart */
     .card {
       width: 76px; height: 112px; border-radius: 15px 7px 15px 7px;
       background: linear-gradient(160deg, #ffffff, #eef2f7); color: #0f172a;
@@ -122,42 +122,45 @@
     .c-row { display: flex; justify-content: space-between; font-size: 13px; line-height: 1; }
     .c-row.b { transform: rotate(180deg); }
     .c-mid { text-align: center; font-size: 29px; line-height: 1; }
-    .card.back {
-      width: 54px; height: 78px; border-radius: 13px 6px 13px 6px; border: 2px solid #d9fff1;
-      background: radial-gradient(circle, rgba(255,255,255,0.28) 26%, transparent 28%), repeating-linear-gradient(45deg, #139b84 0 7px, #0a685a 7px 14px);
-    }
+    .card.back { width: 54px; height: 78px; border-radius: 13px 6px 13px 6px; border: 2px solid #d9fff1; }
+    .card.back[data-back="lattice"] { background: radial-gradient(circle, rgba(255,255,255,0.28) 26%, transparent 28%), repeating-linear-gradient(45deg, #139b84 0 7px, #0a685a 7px 14px); }
+    .card.back[data-back="tile"] { background: radial-gradient(circle, var(--gold) 22%, transparent 24%), repeating-linear-gradient(90deg, #0f766e 0 10px, #115e59 10px 20px); }
+    .card.back[data-back="diamond"] { background: linear-gradient(135deg, #2563eb, #312e81); }
 
-    /* Alt El */
-    .dock {
-      background: rgba(4, 18, 14, 0.92); border: 1px solid var(--line); border-radius: 20px;
-      padding: 7px; display: flex; flex-direction: column; gap: 6px; z-index: 25;
-    }
-    .hand { display: flex; justify-content: center; gap: 5px; min-height: 112px; align-items: center; min-width: 0; }
-    .card-btn { background: 0; border: 0; padding: 0; cursor: pointer; transition: transform .16s; flex: 0 1 auto; }
+    .dock { background: rgba(4, 18, 14, 0.92); border: 1px solid var(--line); border-radius: 20px; padding: 7px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+    .hand { display: flex; justify-content: center; gap: 5px; min-height: 112px; align-items: center; }
+    .card-btn { background: 0; border: 0; padding: 0; cursor: pointer; transition: transform .16s; }
     .card-btn:hover:not(:disabled) { transform: translateY(-9px); }
     .card-btn:disabled { opacity: 0.55; cursor: default; }
     .dock-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .chips { display: flex; gap: 4px; }
     .chip { background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: var(--gold-2); border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
     .chip.on { background: var(--gold); color: #161106; }
-    .xp-bar { height: 4px; border-radius: 99px; background: rgba(255,255,255,0.12); overflow: hidden; }
-    .xp-bar > i { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, var(--gold)); width: 0; }
 
-    /* Modal & Slot */
-    .modal-bg { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.8); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
-    .modal-bg.open { display: flex; }
-    .modal { width: 100%; max-width: 435px; background: linear-gradient(180deg, var(--bg-b), var(--bg-c)); border: 1.5px solid var(--gold); border-radius: 22px; padding: 16px; display: grid; gap: 10px; }
-    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; background: rgba(0,0,0,0.65); padding: 10px; border-radius: 16px; border: 1.5px solid var(--line); }
-    .slot { height: 100px; border-radius: 13px; background: radial-gradient(circle at 50% 25%, rgba(245,194,73,0.18), rgba(0,0,0,0.75)); display: grid; place-items: center; border: 1px solid rgba(255,255,255,0.16); }
-    .slot.spin svg { animation: rSpin .12s linear infinite; }
-    .slot.lock { border-color: var(--gold); box-shadow: 0 0 22px rgba(245,194,73,0.6); }
-    @keyframes rSpin { 0%{transform:translateY(-12px)} 50%{transform:translateY(12px)} 100%{transform:translateY(-12px)} }
-    .btn { border: 0; border-radius: 12px; padding: 10px 12px; font-weight: 900; cursor: pointer; font-size: 13px; }
-    .btn-gold { background: linear-gradient(135deg, #fff2be, var(--gold), #b37310); color: #191104; }
+    /* Jackpot Ekranı */
+    .jp-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+    .slots {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: rgba(0,0,0,0.72); padding: 14px; border-radius: 24px; border: 2px solid var(--gold);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 30px rgba(245,194,73,0.14);
+    }
+    .slot {
+      height: 124px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 25%, rgba(245,194,73,0.24), rgba(0,0,0,0.85));
+      display: grid; place-items: center; border: 1.5px solid rgba(255,255,255,0.18); position: relative; overflow: hidden;
+    }
+    .slot.spin svg { animation: rSpin .11s linear infinite; filter: blur(0.6px); }
+    .slot.lock { border-color: var(--gold); box-shadow: 0 0 26px rgba(245,194,73,0.7); transform: scale(1.03); transition: transform .25s; }
+    .slot.near { border-color: #fb7185; box-shadow: 0 0 26px rgba(251,113,133,0.75); }
+    @keyframes rSpin { 0%{transform:translateY(-16px) scale(0.94)} 50%{transform:translateY(16px) scale(1.05)} 100%{transform:translateY(-16px) scale(0.94)} }
+
+    .btn { border: 0; border-radius: 13px; padding: 11px 14px; font-weight: 900; cursor: pointer; font-size: 13.5px; }
+    .btn-gold { background: linear-gradient(135deg, #fff2be, var(--gold), #b37310); color: #191104; box-shadow: 0 10px 24px rgba(245,194,73,0.28); }
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--line); }
+    .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 11px; }
     select, input[type="range"] { width: 100%; accent-color: var(--gold); }
-    select { background: rgba(0,0,0,0.55); color: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 700; }
-    .note { font-size: 11px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.35); padding: 9px; border-radius: 11px; }
+    select { background: rgba(0,0,0,0.55); color: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 9px; font-weight: 700; }
+    .note { font-size: 11.5px; color: var(--muted); line-height: 1.55; background: rgba(0,0,0,0.38); padding: 10px 12px; border-radius: 13px; }
   </style>
 </head>
 <body data-bg="zumrut">
@@ -166,25 +169,81 @@
   <div id="flyLayer"></div>
   <div class="pisti-stamp" id="pistiStamp">PİŞTİ +10</div>
 
+  <!-- Splash -->
   <section id="splash">
-    <div class="card back" style="width:78px;height:114px;"></div>
+    <div class="card back" data-back="lattice" style="width:78px;height:114px;"></div>
     <h2 style="margin:0;font-size:28px;">ÇAYINA PİŞTİ ROYALE</h2>
     <div class="loader"><i id="loadBar"></i></div>
-    <button class="btn btn-gold" id="enterBtn" style="display:none;">Masaya Otur</button>
+    <button class="btn btn-gold" id="enterLobbyBtn" style="display:none;">Ana Sayfaya Geç</button>
   </section>
 
-  <main class="app">
-    <header class="hud">
+  <!-- 1. ANA SAYFA (LOBBY) -->
+  <section id="lobbyScreen" class="screen">
+    <header class="hud glass">
       <div class="prof">
-        <div class="av">VP<span id="lvlTxt">Sv.1</span></div>
-        <div style="min-width:0;">
-          <div class="bal" id="balTxt">250.000</div>
-          <div class="sub" id="subTxt">Bahis: 15.000 • Seri 0x</div>
+        <div class="av">VP<span id="lLvl">Sv.1</span></div>
+        <div style="min-width:0;flex:1;">
+          <div class="bal" id="lBal">250.000</div>
+          <div class="sub" id="lStat">0 Oyun • 0 Pişti</div>
+          <div class="xp-bar"><i id="lXp"></i></div>
+        </div>
+      </div>
+      <button class="btn btn-gold btn-sm" id="dailyBtn">Günlük Çay</button>
+    </header>
+
+    <div class="lobby-body">
+      <div class="hero">
+        <div class="tag" style="display:inline-block;margin-bottom:6px;">ÇAYLAR HAZIR • AYRI SALONLAR</div>
+        <h1>Var mısın çayına Pişti?</h1>
+      </div>
+
+      <div class="mode-grid">
+        <button class="mode-card gold" id="goPistiBtn">
+          <b>♠ Pişti Masası</b>
+          <span>Sıralı dağıtım, alma animasyonu ve %93 Zor Bot.</span>
+        </button>
+        <button class="mode-card" id="goJpBtn">
+          <b>✦ Jackpot Salonu</b>
+          <span>SVG logolar, 2x ≈ %40 şans, 1000x tavan.</span>
+        </button>
+      </div>
+
+      <div class="glass quest-box">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong style="font-size:13px;">Günlük Görevler</strong>
+          <span class="sub" id="questProg">0/3</span>
+        </div>
+        <div class="quest-row"><span>1 Pişti yap (+20.000)</span><button class="btn btn-sm btn-gold" id="q1Btn" disabled>Bekliyor</button></div>
+        <div class="quest-row"><span>3 Jackpot çevir (+25.000)</span><button class="btn btn-sm btn-gold" id="q2Btn" disabled>Bekliyor</button></div>
+        <div class="quest-row"><span>1 El kazan (+35.000)</span><button class="btn btn-sm btn-gold" id="q3Btn" disabled>Bekliyor</button></div>
+      </div>
+
+      <div class="glass" style="padding:12px;display:grid;gap:8px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+          <select id="lBg"><option value="zumrut">Zümrüt</option><option value="bordo">Bordo</option><option value="gece">Gece</option><option value="altin">Altın</option></select>
+          <select id="lBack"><option value="lattice">Kafes</option><option value="tile">Çini</option><option value="diamond">Elmas</option></select>
+          <select id="lDiff"><option value="easy">Kolay %30</option><option value="medium" selected>Orta %60</option><option value="hard">Zor %93</option></select>
+        </div>
+        <label class="sub">Ses Seviyesi: <span id="lVolTxt">85%</span><input type="range" id="lVol" min="0" max="100" value="85" /></label>
+      </div>
+    </div>
+
+    <button class="btn btn-ghost btn-sm" id="resetAllBtn">Profili Sıfırla (250.000)</button>
+  </section>
+
+  <!-- 2. PİŞTİ MASASI -->
+  <main id="pistiScreen" class="screen">
+    <header class="hud glass">
+      <div class="prof">
+        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobby</button>
+        <div>
+          <div class="bal" id="pBal">250.000</div>
+          <div class="sub" id="pSub">Bahis: 15.000 • Seri 0x</div>
         </div>
       </div>
       <div class="scores">
-        <div><small>BOT</small><strong id="bScTxt">0</strong></div>
-        <div><small>PUAN</small><strong id="pScTxt">0</strong></div>
+        <div><small>BOT</small><strong id="bSc">0</strong></div>
+        <div><small>PUAN</small><strong id="pSc">0</strong></div>
       </div>
     </header>
 
@@ -193,15 +252,15 @@
       <div class="info-strip">
         <span class="tag" id="botTag">Bot %60</span>
         <span class="tag" id="capTag">Sen: 0 | Bot: 0</span>
-        <span class="tag" id="pistiTag">Pişti: 0</span>
+        <span class="tag" id="memTag">Atılan: 0/52</span>
       </div>
 
       <div class="rail-l">
         <button class="deck-btn" id="deckBtn" title="Yeni El">
-          <div class="card back" style="width:54px;height:78px;"></div>
-          <div class="deck-num" id="deckTxt">52</div>
+          <div class="card back" data-back="lattice" style="width:54px;height:78px;"></div>
+          <div class="deck-num" id="deckNum">52</div>
         </button>
-        <button class="icon-btn" id="bonusBtn" style="width:54px;height:28px;">+25K</button>
+        <button class="icon-btn" id="pRefill" style="width:54px;height:28px;">+25K</button>
       </div>
 
       <div class="pile-box" id="pileBox">
@@ -210,12 +269,11 @@
       </div>
 
       <div class="rail-r">
-        <button class="icon-btn" id="openSlot">🎰<br/>SLOT</button>
-        <button class="icon-btn" id="openOpt">🎨<br/>TEMA</button>
-        <button class="icon-btn" id="openStat">📊<br/>STAT</button>
+        <button class="icon-btn" data-nav="jpScreen">✦<br/>SLOT</button>
+        <button class="icon-btn" id="tempoBtn">⚡<br/><span id="tempoLbl">SALON</span></button>
       </div>
 
-      <div class="status-bar" id="statusTxt">Kartlar dağıtılıyor...</div>
+      <div class="status-bar" id="pStatus">Hazır</div>
     </section>
 
     <section class="dock">
@@ -227,94 +285,72 @@
           <button class="chip on" data-b="15000">15K</button>
           <button class="chip" data-b="50000">50K</button>
         </div>
-        <span class="sub" id="lastMoveTxt">Son: -</span>
+        <span class="sub" id="lastMove">Son: -</span>
       </div>
-      <div class="xp-bar"><i id="xpFill"></i></div>
     </section>
   </main>
 
-  <div class="modal-bg" id="slotModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>ROYAL JACKPOT (Max 1000x)</strong>
-        <button class="btn btn-ghost" style="padding:5px 9px;" data-x="slotModal">Kapat</button>
+  <!-- 3. JACKPOT SALONU -->
+  <section id="jpScreen" class="screen">
+    <header class="hud glass">
+      <div class="prof">
+        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobby</button>
+        <div>
+          <div class="bal" id="jBal">250.000</div>
+          <div class="sub" id="jBest">En İyi: 0</div>
+        </div>
       </div>
+      <button class="btn btn-ghost btn-sm" data-nav="pistiScreen">♠ Pişti</button>
+    </header>
+
+    <div class="jp-stage">
       <div class="slots">
         <div class="slot" id="s0"></div>
         <div class="slot" id="s1"></div>
         <div class="slot" id="s2"></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-        <select id="slotBet">
-          <option value="1000">Spin 1.000</option>
-          <option value="5000" selected>Spin 5.000</option>
-          <option value="25000">Spin 25.000</option>
-        </select>
-        <button class="btn btn-gold" id="spinBtn">ÇEVİR</button>
+      <div class="status-bar" id="jpMsg" style="max-width:100%;">Külçe 2x ≈ %40 • Ağır yavaşlayan makaralar</div>
+      <div class="glass" style="padding:14px;display:grid;gap:10px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <select id="jpBet">
+            <option value="1000">Spin 1.000</option>
+            <option value="5000" selected>Spin 5.000</option>
+            <option value="25000">Spin 25.000</option>
+            <option value="100000">Spin 100.000</option>
+          </select>
+          <button class="btn btn-gold" id="spinBtn">ÇEVİR</button>
+        </div>
+        <div class="note">
+          <b>SVG Oran Tablosu:</b> Altın Külçe <b>2x</b> (%40) • Yakut <b>5x</b> (%16) • Çan <b>15x</b> (%8) • Elmas <b>100x</b> (%2) • Taç <b>1000x</b> (%0.4)
+        </div>
       </div>
-      <div class="status-bar" id="slotMsg" style="max-width:100%;">2x ≈ %40 • Kademeli yavaşlama</div>
-      <div class="note">Külçe <b>2x</b> (%40) • Yakut <b>5x</b> (%16) • Çan <b>15x</b> (%8) • Elmas <b>100x</b> (%2) • Taç <b>1000x</b> (%0.4)</div>
     </div>
-  </div>
-
-  <div class="modal-bg" id="optModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>Masa Teması &amp; Ayarlar</strong>
-        <button class="btn btn-ghost" style="padding:5px 9px;" data-x="optModal">Kapat</button>
-      </div>
-      <select id="bgSel">
-        <option value="zumrut">Zümrüt Çayhane</option>
-        <option value="bordo">Kraliyet Bordo</option>
-        <option value="gece">Gece Laciverti</option>
-        <option value="altin">Obsidyen Altın</option>
-      </select>
-      <select id="diffSel">
-        <option value="easy">Kolay Bot (%30)</option>
-        <option value="medium" selected>Orta Bot (%60)</option>
-        <option value="hard">Zor Bot (%93)</option>
-      </select>
-      <select id="tempoSel">
-        <option value="salon" selected>Tempo: Salon (Ağır)</option>
-        <option value="cinematic">Tempo: Sinematik (Çok Ağır)</option>
-      </select>
-      <label class="sub">Ses: <span id="volTxt">85%</span><input type="range" id="volRange" min="0" max="100" value="85" /></label>
-      <button class="btn btn-ghost" id="resetBtn">Bakiyeyi 250.000 Yap</button>
-    </div>
-  </div>
-
-  <div class="modal-bg" id="statModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <strong>İstatistikler</strong>
-        <button class="btn btn-ghost" style="padding:5px 9px;" data-x="statModal">Kapat</button>
-      </div>
-      <div class="note" id="statTxt"></div>
-    </div>
-  </div>
+  </section>
 
   <script>
-    const KEY = "cayina_pisti_royale_v3";
+    const KEY = "cayina_pisti_split_v4";
     const SUITS = ["♠","♥","♦","♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     const SKILL = { easy: 0.30, medium: 0.60, hard: 0.93 };
 
     const JP_ICONS = [
-      { id: "ingot", mult: 2, svg: `<svg width="64" height="64" viewBox="0 0 64 64"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff4b8"/><stop offset="50%" stop-color="#f5c249"/><stop offset="100%" stop-color="#9c5e08"/></linearGradient></defs><polygon points="16,44 24,20 40,20 48,44" fill="url(#g1)" stroke="#fff7d6" stroke-width="1.8"/><rect x="11" y="44" width="42" height="8" rx="3" fill="#b46b0a"/></svg>` },
-      { id: "ruby", mult: 5, svg: `<svg width="64" height="64" viewBox="0 0 64 64"><polygon points="32,8 54,24 32,56 10,24" fill="#e11d48" stroke="#fda4af" stroke-width="2.2"/><polygon points="32,8 43,24 32,34 21,24" fill="#fb7185" opacity="0.65"/></svg>` },
-      { id: "bell", mult: 15, svg: `<svg width="64" height="64" viewBox="0 0 64 64"><path d="M32 9a17 17 0 0 0-17 17c0 12-5 16-8 20h50c-3-4-8-8-8-20A17 17 0 0 0 32 9Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2"/><circle cx="32" cy="53" r="5.5" fill="#fef08a"/></svg>` },
-      { id: "gem", mult: 100, svg: `<svg width="64" height="64" viewBox="0 0 64 64"><polygon points="17,15 47,15 58,28 32,55 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/><polygon points="17,15 32,28 47,15" fill="#e0f2fe" opacity="0.7"/></svg>` },
-      { id: "crown", mult: 1000, svg: `<svg width="64" height="64" viewBox="0 0 64 64"><path d="M8 47L13 18l14 13 5-19 5 19 14-13 5 29H8Z" fill="#facc15" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="50" width="46" height="6" rx="2.5" fill="#ca8a04"/></svg>` }
+      { id: "ingot", name: "Külçe", mult: 2, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff6c4"/><stop offset="55%" stop-color="#f5c249"/><stop offset="100%" stop-color="#8c5004"/></linearGradient></defs><polygon points="15,43 24,18 40,18 49,43" fill="url(#ig)" stroke="#fff" stroke-width="1.8"/><rect x="10" y="43" width="44" height="9" rx="3" fill="#b46b0a"/></svg>` },
+      { id: "ruby", name: "Yakut", mult: 5, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><polygon points="32,7 55,24 32,57 9,24" fill="#e11d48" stroke="#fecdd3" stroke-width="2.2"/><polygon points="32,7 44,24 32,35 20,24" fill="#fb7185" opacity="0.7"/></svg>` },
+      { id: "bell", name: "Çan", mult: 15, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><path d="M32 8a17 17 0 0 0-17 17c0 13-5 17-8 20h50c-3-3-8-7-8-20A17 17 0 0 0 32 8Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.2"/><circle cx="32" cy="53" r="5.5" fill="#fef08a"/></svg>` },
+      { id: "gem", name: "Elmas", mult: 100, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><polygon points="17,14 47,14 58,28 32,56 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/><polygon points="17,14 32,28 47,14" fill="#e0f2fe" opacity="0.75"/></svg>` },
+      { id: "crown", name: "Taç", mult: 1000, svg: `<svg width="74" height="74" viewBox="0 0 64 64"><path d="M8 47L13 17l14 14 5-20 5 20 14-14 5 30H8Z" fill="#facc15" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="50" width="46" height="6" rx="2.5" fill="#ca8a04"/></svg>` }
     ];
 
     let prof = loadProf(), st = null, busy = false, spinning = false;
-    function defProf() { return { balance: 250000, bet: 15000, bg: "zumrut", diff: "medium", tempo: "salon", vol: 0.85, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, bestJp: 0 }; }
+    function defProf() {
+      return { balance: 250000, bet: 15000, bg: "zumrut", back: "lattice", diff: "medium", tempo: "salon", vol: 0.85, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, spins: 0, bestJp: 0, dailyDay: "", qClaimed: [false,false,false] };
+    }
     function loadProf() { try { return { ...defProf(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return defProf(); } }
     function saveProf() { localStorage.setItem(KEY, JSON.stringify(prof)); }
     const fmt = n => Math.floor(n).toLocaleString("tr-TR");
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const scale = () => (prof.tempo === "cinematic" ? 1.35 : 1);
 
-    // Çekici Web Audio Sentezi
+    // Web Audio
     let actx = null;
     function audio() {
       if (prof.vol <= 0) return null;
@@ -373,7 +409,7 @@
 
     function cardEl(c, back = false, match = false) {
       const el = document.createElement("div");
-      if (back) { el.className = "card back"; return el; }
+      if (back) { el.className = "card back"; el.dataset.back = prof.back; return el; }
       const red = c.s === "♥" || c.s === "♦";
       el.className = `card ${red ? "red" : ""} ${match ? "match" : ""}`;
       el.innerHTML = `<div class="c-row"><span>${c.r}</span><span>${c.s}</span></div><div class="c-mid">${c.s}</div><div class="c-row b"><span>${c.r}</span><span>${c.s}</span></div>`;
@@ -412,7 +448,7 @@
       busy = true; clampBet();
       const bet = Math.min(prof.bet, Math.max(0, prof.balance));
       prof.balance -= bet; saveProf();
-      st = { bet, deck: makeDeck(), pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, lastCap: null, turn: "player", over: false, winIdx: -1, lastMove: "-", msg: "Kartlar dağıtılıyor..." };
+      st = { bet, deck: makeDeck(), seen: 0, pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, lastCap: null, turn: "player", over: false, winIdx: -1, lastMove: "-", msg: "Kartlar dağıtılıyor..." };
       render();
       const dR = document.getElementById("deckBtn").getBoundingClientRect();
       const pR = document.getElementById("pileBox").getBoundingClientRect();
@@ -420,19 +456,19 @@
       const hR = document.getElementById("handRow").getBoundingClientRect();
       const step = Math.round(135 * scale());
 
-      for (let i = 0; i < 4; i++) { const c = st.deck.shift(); fly(dR, pR, c, false, step * 2); sfx.card(); await wait(step); st.pile.push(c); render(); }
+      for (let i = 0; i < 4; i++) { const c = st.deck.shift(); st.seen++; fly(dR, pR, c, false, step * 2); sfx.card(); await wait(step); st.pile.push(c); render(); }
       for (let i = 0; i < 4; i++) {
         const bc = st.deck.shift(); fly(dR, bR, bc, true, step * 2); st.bHand.push(bc); sfx.card(); await wait(step);
-        const pc = st.deck.shift(); fly(dR, hR, pc, false, step * 2); st.pHand.push(pc); sfx.card(); render(); await wait(step);
+        const pc = st.deck.shift(); st.seen++; fly(dR, hR, pc, false, step * 2); st.pHand.push(pc); sfx.card(); render(); await wait(step);
       }
-      st.msg = st.pile.length === 1 ? "Tek kart açık — Pişti şansı!" : "Sıra sende, bir kart seç.";
+      st.msg = st.pile.length === 1 ? "Tek kart açık — Pişti şansı!" : "Sıra sende.";
       busy = false; render();
     }
 
     async function applyMove(card, actor) {
       const top = st.pile[st.pile.length - 1], wasSingle = st.pile.length === 1;
       st.pile.push({ ...card, dx: (Math.random() * 14 - 7).toFixed(1), dy: (Math.random() * 10 - 5).toFixed(1), rot: (Math.random() * 18 - 9).toFixed(1) });
-      st.winIdx = -1;
+      st.seen++; st.winIdx = -1;
       st.lastMove = `${actor === "player" ? "Sen" : "Bot"}: ${card.r}${card.s}`;
       sfx.card(); render();
 
@@ -469,14 +505,16 @@
       }
     }
 
+    // %93 Zor Bot: yerdeki puan, Pişti engelleme ve Vale saklama
     function botPick() {
       const top = st.pile[st.pile.length - 1], h = st.bHand;
       if (Math.random() > (SKILL[prof.diff] ?? 0.6)) return h[Math.floor(Math.random() * h.length)];
       const caps = h.filter(c => canCap(c, top)), nonJ = caps.filter(c => c.r !== "J");
+      const pilePts = st.pile.reduce((s, c) => s + pts(c), 0);
       if (st.pile.length === 1 && nonJ.length) return nonJ[0];
-      if (nonJ.length) return [...nonJ].sort((a, b) => pts(b) - pts(a))[0];
-      if (caps.length && st.pile.length >= 2) return caps[0];
-      const safe = h.filter(c => c.r !== "J");
+      if (nonJ.length && (pilePts >= 2 || st.pile.length >= 3)) return [...nonJ].sort((a, b) => pts(b) - pts(a))[0];
+      if (caps.length && (pilePts >= 4 || st.pile.length >= 4)) return caps[0];
+      const safe = h.filter(c => c.r !== "J" && !(c.s === "♣" && c.r === "2") && !(c.s === "♦" && c.r === "10"));
       return [...(safe.length ? safe : h)].sort((a, b) => pts(a) - pts(b))[0];
     }
 
@@ -484,7 +522,7 @@
       if (st.pHand.length || st.bHand.length) return;
       if (st.deck.length >= 8) {
         busy = true;
-        for (let i = 0; i < 4; i++) { st.bHand.push(st.deck.shift()); st.pHand.push(st.deck.shift()); sfx.card(); render(); await wait(120); }
+        for (let i = 0; i < 4; i++) { st.bHand.push(st.deck.shift()); st.pHand.push(st.deck.shift()); st.seen++; sfx.card(); render(); await wait(120); }
         busy = false;
       } else {
         if (st.pile.length && st.lastCap) { (st.lastCap === "player" ? st.pCap : st.bCap).push(...st.pile); st.pile = []; }
@@ -524,21 +562,49 @@
 
     function render() {
       document.body.dataset.bg = prof.bg;
-      document.getElementById("lvlTxt").textContent = `Sv.${Math.floor(prof.xp / 120) + 1}`;
-      document.getElementById("xpFill").style.width = `${((prof.xp % 120) / 120) * 100}%`;
-      document.getElementById("balTxt").textContent = fmt(prof.balance);
-      document.getElementById("subTxt").textContent = `Bahis: ${fmt(prof.bet)} • Seri ${prof.streak}x`;
+      document.querySelectorAll(".card.back").forEach(el => el.dataset.back = prof.back);
+      const lvl = Math.floor(prof.xp / 120) + 1;
+      const xpPct = `${((prof.xp % 120) / 120) * 100}%`;
+
+      // Lobby
+      document.getElementById("lLvl").textContent = `Sv.${lvl}`;
+      document.getElementById("lBal").textContent = fmt(prof.balance);
+      document.getElementById("lStat").textContent = `${prof.games} Oyun • ${prof.pistis} Pişti`;
+      document.getElementById("lXp").style.width = xpPct;
+      const today = new Date().toISOString().slice(0, 10);
+      const dBtn = document.getElementById("dailyBtn");
+      dBtn.disabled = prof.dailyDay === today;
+      dBtn.textContent = prof.dailyDay === today ? "Alındı" : "Günlük Çay";
+
+      const setQ = (id, done, claimed) => {
+        const b = document.getElementById(id);
+        b.disabled = !done || claimed;
+        b.textContent = claimed ? "Tamam" : done ? "Al" : "Bekliyor";
+      };
+      setQ("q1Btn", prof.pistis >= 1, prof.qClaimed[0]);
+      setQ("q2Btn", prof.spins >= 3, prof.qClaimed[1]);
+      setQ("q3Btn", prof.wins >= 1, prof.qClaimed[2]);
+      document.getElementById("questProg").textContent = `${prof.qClaimed.filter(Boolean).length}/3`;
+
+      // Jackpot
+      document.getElementById("jBal").textContent = fmt(prof.balance);
+      document.getElementById("jBest").textContent = `En İyi: ${fmt(prof.bestJp)}`;
+
+      // Pişti
+      document.getElementById("pBal").textContent = fmt(prof.balance);
+      document.getElementById("pSub").textContent = `Bahis: ${fmt(prof.bet)} • Seri ${prof.streak}x`;
       document.getElementById("botTag").textContent = `Bot %${Math.round(SKILL[prof.diff] * 100)}`;
+      document.getElementById("tempoLbl").textContent = prof.tempo === "cinematic" ? "SİNEMA" : "SALON";
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("on", Number(ch.dataset.b) === prof.bet));
       if (!st) return;
 
-      document.getElementById("deckTxt").textContent = st.deck.length;
-      document.getElementById("pScTxt").textContent = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10;
-      document.getElementById("bScTxt").textContent = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10;
+      document.getElementById("deckNum").textContent = st.deck.length;
+      document.getElementById("pSc").textContent = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10;
+      document.getElementById("bSc").textContent = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10;
       document.getElementById("capTag").textContent = `Sen: ${st.pCap.length} | Bot: ${st.bCap.length}`;
-      document.getElementById("pistiTag").textContent = `Pişti: ${st.pPisti}`;
-      document.getElementById("lastMoveTxt").textContent = `Son: ${st.lastMove}`;
-      document.getElementById("statusTxt").textContent = st.msg;
+      document.getElementById("memTag").textContent = `Atılan: ${Math.min(52, st.seen)}/52`;
+      document.getElementById("lastMove").textContent = `Son: ${st.lastMove}`;
+      document.getElementById("pStatus").textContent = st.msg;
 
       const br = document.getElementById("botRow"); br.innerHTML = "";
       st.bHand.forEach(() => br.appendChild(cardEl(null, true)));
@@ -568,6 +634,7 @@
       });
     }
 
+    // Jackpot: 2x ≈ %40 + yavaş kademeli fren
     function rollSlot() {
       const r = Math.random() * 100;
       if (r < 40) return JP_ICONS[0];
@@ -581,52 +648,84 @@
 
     document.getElementById("spinBtn").onclick = () => {
       if (spinning) return;
-      const bet = Number(document.getElementById("slotBet").value);
-      if (prof.balance < bet) { document.getElementById("slotMsg").textContent = "Bakiye yetersiz (+25K bas)."; return; }
-      spinning = true; prof.balance -= bet; saveProf(); render();
+      const bet = Number(document.getElementById("jpBet").value);
+      if (prof.balance < bet) { document.getElementById("jpMsg").textContent = "Bakiye yetersiz, Lobby'den Günlük Çay al."; return; }
+      spinning = true; prof.balance -= bet; prof.spins++; saveProf(); render();
 
       const hit = rollSlot();
       const picks = hit ? [hit, hit, hit] : [JP_ICONS[0], JP_ICONS[1], JP_ICONS[2]].sort(() => Math.random() - 0.5);
-      const stops = [1450, 2850, 4450];
+      const stops = [1500, 2950, 4600];
       const wins = [0,1,2].map(i => document.getElementById(`s${i}`));
-      wins.forEach(w => { w.classList.remove("lock"); w.classList.add("spin"); });
-      document.getElementById("slotMsg").textContent = "Makaralar ağır ağır dönüyor...";
+      wins.forEach(w => { w.classList.remove("lock","near"); w.classList.add("spin"); });
+      document.getElementById("jpMsg").textContent = "Makaralar ağır ağır dönüyor...";
 
       [0,1,2].forEach(i => {
         let t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 80);
-        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 215); }, stops[i] - 780);
+        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 220); }, stops[i] - 800);
         setTimeout(() => {
           clearInterval(t); wins[i].classList.remove("spin"); wins[i].classList.add("lock");
           wins[i].innerHTML = picks[i].svg; sfx.stop(i);
+          if (i === 1 && picks[0].id === picks[1].id) { wins[0].classList.add("near"); wins[1].classList.add("near"); document.getElementById("jpMsg").textContent = "İki aynı logo! Son makara..."; }
           if (i === 2) {
             const mult = hit ? Math.min(1000, hit.mult) : 0;
             const win = bet * mult;
-            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.jpWin(); burst(mult >= 100 ? 160 : 85); document.getElementById("slotMsg").textContent = `${mult}x JACKPOT! +${fmt(win)}`; }
-            else { document.getElementById("slotMsg").textContent = "Bu tur gelmedi, tekrar dene."; }
+            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.jpWin(); burst(mult >= 100 ? 170 : 90); document.getElementById("jpMsg").textContent = `${mult}x ${hit.name.toUpperCase()}! +${fmt(win)}`; }
+            else { document.getElementById("jpMsg").textContent = "Bu tur kaçtı, bir daha çevir!"; }
             saveProf(); render(); spinning = false;
           }
         }, stops[i]);
       });
     };
 
-    const openM = id => document.getElementById(id).classList.add("open");
-    document.querySelectorAll("[data-x]").forEach(b => b.onclick = () => document.getElementById(b.dataset.x).classList.remove("open"));
-    document.getElementById("openSlot").onclick = () => openM("slotModal");
-    document.getElementById("openOpt").onclick = () => { document.getElementById("bgSel").value = prof.bg; document.getElementById("diffSel").value = prof.diff; document.getElementById("tempoSel").value = prof.tempo; document.getElementById("volRange").value = Math.round(prof.vol * 100); document.getElementById("volTxt").textContent = `${Math.round(prof.vol * 100)}%`; openM("optModal"); };
-    document.getElementById("openStat").onclick = () => { const wr = prof.games ? ((prof.wins / prof.games) * 100).toFixed(1) : "0.0"; document.getElementById("statTxt").innerHTML = `Oyun: <b>${prof.games}</b> • Galibiyet: <b>%${wr}</b><br/>Pişti: <b>${prof.pistis}</b> • En İyi Slot: <b>${fmt(prof.bestJp)}</b>`; openM("statModal"); };
+    // Navigasyon & Kontroller
+    function nav(screenId) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      document.getElementById(screenId).classList.add("active");
+      render();
+    }
+    document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => nav(b.dataset.nav));
+    document.getElementById("goPistiBtn").onclick = () => { nav("pistiScreen"); if (!st || st.over) dealGame(); };
+    document.getElementById("goJpBtn").onclick = () => nav("jpScreen");
+
+    document.getElementById("dailyBtn").onclick = () => {
+      const today = new Date().toISOString().slice(0, 10);
+      if (prof.dailyDay === today) return;
+      prof.dailyDay = today; prof.balance += 50000; saveProf(); sfx.coin(); burst(55); render();
+    };
+    const claimQ = (idx, amt) => {
+      if (prof.qClaimed[idx]) return;
+      prof.qClaimed[idx] = true; prof.balance += amt; saveProf(); sfx.coin(); render();
+    };
+    document.getElementById("q1Btn").onclick = () => claimQ(0, 20000);
+    document.getElementById("q2Btn").onclick = () => claimQ(1, 25000);
+    document.getElementById("q3Btn").onclick = () => claimQ(2, 35000);
+
     document.querySelectorAll(".chip").forEach(c => c.onclick = () => { prof.bet = Number(c.dataset.b); clampBet(); saveProf(); render(); });
-    document.getElementById("bonusBtn").onclick = () => { prof.balance += 25000; saveProf(); sfx.coin(); render(); };
+    document.getElementById("pRefill").onclick = () => { prof.balance += 25000; saveProf(); sfx.coin(); render(); };
     document.getElementById("deckBtn").onclick = () => dealGame();
-    document.getElementById("bgSel").onchange = e => { prof.bg = e.target.value; saveProf(); render(); };
-    document.getElementById("diffSel").onchange = e => { prof.diff = e.target.value; saveProf(); render(); };
-    document.getElementById("tempoSel").onchange = e => { prof.tempo = e.target.value; saveProf(); };
-    document.getElementById("volRange").oninput = e => { prof.vol = Number(e.target.value) / 100; document.getElementById("volTxt").textContent = `${e.target.value}%`; saveProf(); };
-    document.getElementById("resetBtn").onclick = () => { prof = defProf(); saveProf(); render(); };
+    document.getElementById("tempoBtn").onclick = () => { prof.tempo = prof.tempo === "salon" ? "cinematic" : "salon"; saveProf(); render(); };
+
+    document.getElementById("lBg").value = prof.bg;
+    document.getElementById("lBack").value = prof.back;
+    document.getElementById("lDiff").value = prof.diff;
+    document.getElementById("lVol").value = Math.round(prof.vol * 100);
+    document.getElementById("lVolTxt").textContent = `${Math.round(prof.vol * 100)}%`;
+
+    document.getElementById("lBg").onchange = e => { prof.bg = e.target.value; saveProf(); render(); };
+    document.getElementById("lBack").onchange = e => { prof.back = e.target.value; saveProf(); render(); };
+    document.getElementById("lDiff").onchange = e => { prof.diff = e.target.value; saveProf(); render(); };
+    document.getElementById("lVol").oninput = e => { prof.vol = Number(e.target.value) / 100; document.getElementById("lVolTxt").textContent = `${e.target.value}%`; saveProf(); };
+    document.getElementById("resetAllBtn").onclick = () => { prof = defProf(); saveProf(); render(); };
 
     render();
     let p = 0;
-    const lt = setInterval(() => { p = Math.min(100, p + 20); document.getElementById("loadBar").style.width = `${p}%`; if (p >= 100) { clearInterval(lt); document.getElementById("enterBtn").style.display = "inline-block"; } }, 100);
-    document.getElementById("enterBtn").onclick = () => { audio(); sfx.coin(); document.getElementById("splash").classList.add("hide"); setTimeout(() => document.getElementById("splash").remove(), 460); dealGame(); };
+    const lt = setInterval(() => { p = Math.min(100, p + 20); document.getElementById("loadBar").style.width = `${p}%`; if (p >= 100) { clearInterval(lt); document.getElementById("enterLobbyBtn").style.display = "inline-block"; } }, 100);
+    document.getElementById("enterLobbyBtn").onclick = () => {
+      audio(); sfx.coin();
+      document.getElementById("splash").classList.add("hide");
+      setTimeout(() => document.getElementById("splash").remove(), 450);
+      nav("lobbyScreen");
+    };
   </script>
 </body>
 </html>
