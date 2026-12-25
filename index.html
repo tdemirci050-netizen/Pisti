@@ -3,56 +3,58 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
-  <meta name="theme-color" content="#072219" />
-  <title>ZingPişti Club — Sosyal Kart &amp; Jackpot</title>
+  <meta name="theme-color" content="#07241a" />
+  <title>ZingPişti 3D — Türk Kart Kulübü</title>
   <style>
     :root {
-      --bg-a: #1d7a5c; --bg-b: #0b4633; --bg-c: #041610;
-      --gold: #f6c445; --gold-2: #fff2be; --ink: #f6fbf9; --muted: #b8d8cb;
-      --red: #d92638; --line: rgba(246, 196, 69, 0.34);
+      --bg-a: #1e8260; --bg-b: #0b4733; --bg-c: #03130d;
+      --wood-a: #4a2712; --wood-b: #241107;
+      --gold: #f7c948; --gold-2: #fff4c2; --ink: #f6fbf9; --muted: #b8d8cb;
+      --red: #d61f35; --line: rgba(247, 201, 72, 0.36);
     }
-    body[data-bg="bordo"] { --bg-a: #7a1830; --bg-b: #400a18; --bg-c: #140307; }
-    body[data-bg="gece"] { --bg-a: #203f78; --bg-b: #0d1d3c; --bg-c: #050914; }
-    body[data-bg="altin"] { --bg-a: #4b3b17; --bg-b: #211909; --bg-c: #090703; }
+    body[data-bg="bordo"] { --bg-a: #821933; --bg-b: #430a18; --bg-c: #140207; }
+    body[data-bg="gece"]  { --bg-a: #224482; --bg-b: #0d1d3d; --bg-c: #040812; }
+    body[data-bg="altin"] { --bg-a: #574316; --bg-b: #241b08; --bg-c: #080602; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
     html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg-c); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif; }
 
-    .bg {
+    .bg-3d {
       position: fixed; inset: 0; z-index: 0;
       background:
-        radial-gradient(ellipse at 50% 34%, var(--bg-a) 0%, var(--bg-b) 56%, var(--bg-c) 100%);
+        radial-gradient(ellipse at 50% 24%, rgba(255,244,194,0.14), transparent 42%),
+        radial-gradient(ellipse at 50% 52%, var(--bg-a) 0%, var(--bg-b) 56%, var(--bg-c) 100%);
       transition: background .45s ease;
     }
-    .bg::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 130px rgba(0,0,0,0.82); pointer-events: none; }
-    #fxCanvas { position: fixed; inset: 0; z-index: 85; pointer-events: none; }
-    #flyLayer { position: fixed; inset: 0; z-index: 65; pointer-events: none; }
+    .bg-3d::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 150px rgba(0,0,0,0.85); pointer-events: none; }
+    #fxCanvas { position: fixed; inset: 0; z-index: 90; pointer-events: none; }
+    #flyLayer { position: fixed; inset: 0; z-index: 70; pointer-events: none; }
 
     /* Splash */
     #splash {
-      position: fixed; inset: 0; z-index: 95; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
       background: radial-gradient(circle at 50% 35%, var(--bg-a), var(--bg-c) 82%); transition: opacity .45s ease;
     }
     #splash.hide { opacity: 0; pointer-events: none; }
-    .loader { width: 228px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
+    .loader { width: 236px; height: 7px; border-radius: 99px; background: rgba(255,255,255,0.14); overflow: hidden; }
     .loader > i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #b87410, var(--gold), var(--gold-2)); transition: width .2s; }
 
     /* Ekranlar */
     .screen {
-      position: relative; z-index: 10; width: 100%; max-width: 540px; height: 100dvh; margin: 0 auto;
+      position: relative; z-index: 10; width: 100%; max-width: 560px; height: 100dvh; margin: 0 auto;
       padding: 10px; display: none; flex-direction: column; justify-content: space-between; gap: 8px;
     }
     .screen.active { display: flex; }
 
     .panel {
-      background: linear-gradient(180deg, rgba(8,29,22,0.92), rgba(4,16,12,0.95));
-      border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 14px 36px rgba(0,0,0,0.42);
+      background: linear-gradient(180deg, rgba(9,32,24,0.92), rgba(4,16,12,0.96));
+      border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 16px 38px rgba(0,0,0,0.48);
     }
     .hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; }
     .prof { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .av {
       width: 42px; height: 42px; border-radius: 50%; border: 2px solid var(--gold);
-      background: radial-gradient(circle at 30% 25%, #37574b, #0c1713);
+      background: radial-gradient(circle at 30% 25%, #3d6355, #0a1411);
       display: grid; place-items: center; font-weight: 900; font-size: 13px; position: relative; flex-shrink: 0;
     }
     .av span { position: absolute; bottom: -5px; background: #071913; border: 1px solid var(--gold); color: var(--gold); font-size: 8.5px; padding: 0 5px; border-radius: 99px; }
@@ -64,140 +66,151 @@
     /* Lobi */
     .lobby-body { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
     .club-hero {
-      padding: 15px 16px; border-radius: 24px; border: 1px solid var(--line);
+      padding: 16px; border-radius: 24px; border: 1.5px solid var(--gold);
       background:
-        radial-gradient(circle at 90% 15%, rgba(246,196,69,0.28), transparent 45%),
-        linear-gradient(135deg, rgba(255,255,255,0.09), rgba(0,0,0,0.48));
+        radial-gradient(circle at 88% 18%, rgba(247,201,72,0.3), transparent 46%),
+        linear-gradient(135deg, rgba(255,255,255,0.1), rgba(0,0,0,0.55));
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .club-hero h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; color: var(--gold-2); }
-    .badge-live { font-size: 10px; font-weight: 900; padding: 4px 10px; border-radius: 999px; background: rgba(246,196,69,0.18); border: 1px solid var(--gold); color: var(--gold-2); }
-
-    .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    .game-tile {
-      padding: 15px 13px; border-radius: 20px; border: 1.5px solid var(--line);
-      background: linear-gradient(165deg, rgba(255,255,255,0.12), rgba(0,0,0,0.52));
+    .club-hero h1 { margin: 0; font-size: 25px; letter-spacing: -0.02em; color: var(--gold-2); }
+    .badge { font-size: 10px; font-weight: 900; padding: 3px 10px; border-radius: 999px; background: rgba(247,201,72,0.18); border: 1px solid var(--gold); color: var(--gold-2); }
+    .lobby-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .lobby-card {
+      padding: 16px 14px; border-radius: 22px; border: 1.5px solid var(--line);
+      background: linear-gradient(165deg, rgba(255,255,255,0.12), rgba(0,0,0,0.55));
       color: var(--ink); text-align: left; cursor: pointer; display: flex; flex-direction: column; gap: 5px;
-      position: relative; overflow: hidden; transition: transform .15s, border-color .2s;
+      position: relative; transition: transform .15s, border-color .2s;
     }
-    .game-tile:active { transform: scale(0.97); }
-    .game-tile.featured { grid-column: span 2; border-color: var(--gold); background: linear-gradient(135deg, rgba(246,196,69,0.24), rgba(4,24,17,0.72)); }
-    .game-tile b { font-size: 17px; color: var(--gold-2); }
-    .game-tile span { font-size: 11.5px; color: var(--muted); }
-    .pill-hot { position: absolute; right: 12px; top: 12px; font-size: 9.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #191003; }
+    .lobby-card:active { transform: scale(0.97); }
+    .lobby-card.hero-play { grid-column: span 2; border-color: var(--gold); background: linear-gradient(135deg, rgba(247,201,72,0.25), rgba(4,24,17,0.78)); }
+    .lobby-card b { font-size: 18px; color: var(--gold-2); }
+    .lobby-card span { font-size: 11.5px; color: var(--muted); }
+    .pill-tag { position: absolute; right: 12px; top: 12px; font-size: 9.5px; font-weight: 900; padding: 2px 8px; border-radius: 999px; background: var(--gold); color: #191003; }
 
-    .quest-box { padding: 11px 12px; display: grid; gap: 6px; }
-    .quest-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 12px; }
-
-    /* Pişti Masa */
+    /* 3D Masa */
     .scores { display: flex; gap: 10px; text-align: center; }
     .scores small { display: block; font-size: 9px; color: var(--muted); }
     .scores strong { font-size: 16px; }
-    .stage {
+    .table-3d {
       position: relative; flex: 1; min-height: 0;
+      perspective: 960px;
       display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-      padding: 6px 0;
-      border-radius: 34px;
-      border: 2px solid rgba(246,196,69,0.18);
-      box-shadow: inset 0 0 50px rgba(0,0,0,0.35);
+      padding: 10px 8px;
+      border-radius: 46px;
+      border: 6px solid var(--wood-a);
+      outline: 2px solid rgba(247,201,72,0.45);
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(255,255,255,0.08), transparent 62%),
+        radial-gradient(circle at 50% 50%, var(--bg-a), var(--bg-b) 72%);
+      box-shadow:
+        0 26px 60px rgba(0,0,0,0.72),
+        inset 0 0 70px rgba(0,0,0,0.55),
+        inset 0 2px 0 rgba(255,244,194,0.25);
     }
-    .bot-row { display: flex; gap: 6px; min-height: 76px; align-items: center; z-index: 5; }
-    .info-strip { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; z-index: 6; }
-    .tag { font-size: 10px; font-weight: 800; padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,0.56); border: 1px solid var(--line); color: var(--gold-2); }
+    .table-3d.shake { animation: tblShake .38s ease; }
+    @keyframes tblShake { 0%,100%{transform:translate(0,0)} 25%{transform:translate(-5px,3px)} 50%{transform:translate(5px,-3px)} 75%{transform:translate(-3px,-2px)} }
 
-    .rail-l, .rail-r { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 20; }
-    .rail-l { left: 6px; } .rail-r { right: 6px; }
+    .bot-row { display: flex; gap: 6px; min-height: 76px; align-items: center; z-index: 6; transform: rotateX(12deg); }
+    .info-strip { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; z-index: 7; }
+    .tag { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(0,0,0,0.58); border: 1px solid var(--line); color: var(--gold-2); }
+
+    .rail-l, .rail-r { position: absolute; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+    .rail-l { left: 8px; } .rail-r { right: 8px; }
     .deck-btn { position: relative; width: 54px; height: 78px; border: 0; background: transparent; padding: 0; cursor: pointer; }
-    .deck-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.55); border-radius: 12px; }
+    .deck-num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 19px; font-weight: 900; color: #fff; background: rgba(0,0,0,0.58); border-radius: 12px; }
     .icon-btn { width: 46px; height: 46px; border-radius: 13px; border: 1px solid var(--line); background: rgba(5,18,14,0.92); color: var(--gold-2); font-size: 10px; font-weight: 800; cursor: pointer; }
 
-    .pile-box { position: relative; width: 164px; height: 142px; display: flex; align-items: center; justify-content: center; z-index: 12; }
-    .pile-empty { width: 84px; height: 122px; border-radius: 15px; border: 2px dashed rgba(255,242,190,0.28); display: grid; place-items: center; font-size: 11px; color: rgba(255,255,255,0.65); }
+    .pile-3d { position: relative; width: 170px; height: 146px; display: flex; align-items: center; justify-content: center; z-index: 15; transform: rotateX(10deg); }
+    .pile-empty { width: 84px; height: 122px; border-radius: 15px; border: 2px dashed rgba(255,244,194,0.3); display: grid; place-items: center; font-size: 11px; color: rgba(255,255,255,0.68); }
     .pile-card { position: absolute; left: 50%; top: 50%; margin: -61px 0 0 -42px; width: 84px; height: 122px; transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .25s; }
-    .pile-card.win { box-shadow: 0 0 0 3px var(--gold), 0 0 28px rgba(246,196,69,0.95) !important; z-index: 60 !important; }
+    .pile-card.win { box-shadow: 0 0 0 3px var(--gold), 0 0 30px rgba(247,201,72,0.95) !important; z-index: 60 !important; }
     .callout {
-      position: absolute; top: -18px; left: 50%; transform: translateX(-50%) scale(0.8); z-index: 70;
-      padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 900; white-space: nowrap;
+      position: absolute; top: -20px; left: 50%; transform: translateX(-50%) scale(0.8); z-index: 75;
+      padding: 4px 13px; border-radius: 999px; font-size: 11.5px; font-weight: 900; white-space: nowrap;
       background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: #191103; opacity: 0; transition: all .25s; pointer-events: none;
     }
     .callout.show { opacity: 1; transform: translateX(-50%) scale(1); }
-    .status-bar { z-index: 30; font-size: 11.5px; font-weight: 800; color: var(--gold-2); background: rgba(0,0,0,0.68); border: 1px solid var(--line); padding: 5px 14px; border-radius: 999px; max-width: 88%; text-align: center; }
+
+    .status-bar { z-index: 30; font-size: 11.5px; font-weight: 800; color: var(--gold-2); background: rgba(0,0,0,0.7); border: 1px solid var(--line); padding: 5px 14px; border-radius: 999px; max-width: 90%; text-align: center; }
+    .history-bar { font-size: 10px; color: var(--muted); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .pisti-stamp {
-      position: fixed; left: 50%; top: 43%; z-index: 88; transform: translate(-50%,-50%) scale(0.2) rotate(-10deg); opacity: 0; pointer-events: none;
-      padding: 14px 28px; border-radius: 20px; font-size: 35px; font-weight: 1000; color: #191003;
-      background: linear-gradient(135deg, #fff6cf, var(--gold), #b06706); border: 2.5px solid #fff;
-      box-shadow: 0 24px 60px rgba(0,0,0,0.72); transition: all .4s cubic-bezier(.16,1.3,.3,1);
+      position: fixed; left: 50%; top: 43%; z-index: 95; transform: translate(-50%,-50%) scale(0.2) rotate(-10deg); opacity: 0; pointer-events: none;
+      padding: 15px 30px; border-radius: 22px; font-size: 36px; font-weight: 1000; color: #191003;
+      background: linear-gradient(135deg, #fff7d4, var(--gold), #b06706); border: 2.5px solid #fff;
+      box-shadow: 0 26px 64px rgba(0,0,0,0.76); transition: all .4s cubic-bezier(.16,1.3,.3,1);
     }
     .pisti-stamp.show { opacity: 1; transform: translate(-50%,-50%) scale(1.06) rotate(-3deg); }
 
     .card {
-      width: 74px; height: 108px; border-radius: 15px 7px 15px 7px;
+      width: 75px; height: 110px; border-radius: 15px 7px 15px 7px;
       background: linear-gradient(160deg, #ffffff, #eef2f7); color: #0f172a;
       padding: 5px 6px; display: flex; flex-direction: column; justify-content: space-between;
       font-weight: 900; border: 1.5px solid rgba(15,23,42,0.18);
-      box-shadow: inset 0 0 0 1.5px rgba(246,196,69,0.3), 0 10px 20px rgba(0,0,0,0.44);
+      box-shadow: inset 0 0 0 1.5px rgba(247,201,72,0.32), 0 12px 22px rgba(0,0,0,0.48);
     }
     .card.red { color: var(--red); }
-    .card.match { box-shadow: 0 0 0 2px var(--gold), 0 10px 22px rgba(246,196,69,0.45); }
+    .card.match { box-shadow: 0 0 0 2px var(--gold), 0 12px 24px rgba(247,201,72,0.48); }
     .c-row { display: flex; justify-content: space-between; font-size: 13px; line-height: 1; }
     .c-row.b { transform: rotate(180deg); }
-    .c-mid { text-align: center; font-size: 28px; line-height: 1; }
+    .c-mid { text-align: center; font-size: 29px; line-height: 1; }
     .card.back { width: 54px; height: 78px; border-radius: 13px 6px 13px 6px; border: 2px solid #d9fff1; }
     .card.back[data-back="lattice"] { background: radial-gradient(circle, rgba(255,255,255,0.28) 26%, transparent 28%), repeating-linear-gradient(45deg, #139b84 0 7px, #0a685a 7px 14px); }
     .card.back[data-back="tile"] { background: radial-gradient(circle, var(--gold) 22%, transparent 24%), repeating-linear-gradient(90deg, #0f766e 0 10px, #115e59 10px 20px); }
     .card.back[data-back="diamond"] { background: linear-gradient(135deg, #2563eb, #312e81); }
 
-    .dock { background: rgba(4, 18, 14, 0.92); border: 1px solid var(--line); border-radius: 20px; padding: 7px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
-    .hand { display: flex; justify-content: center; gap: 5px; min-height: 108px; align-items: center; }
+    .dock { background: rgba(4, 18, 14, 0.94); border: 1px solid var(--line); border-radius: 22px; padding: 7px 8px; display: flex; flex-direction: column; gap: 6px; z-index: 25; }
+    .hand { display: flex; justify-content: center; gap: 5px; min-height: 110px; align-items: center; }
     .card-btn { background: 0; border: 0; padding: 0; cursor: pointer; transition: transform .16s; }
-    .card-btn:hover:not(:disabled) { transform: translateY(-9px); }
+    .card-btn:hover:not(:disabled) { transform: translateY(-10px); }
     .card-btn:disabled { opacity: 0.55; cursor: default; }
     .dock-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .chips { display: flex; gap: 4px; }
     .chip { background: rgba(255,255,255,0.08); border: 1px solid var(--line); color: var(--gold-2); border-radius: 999px; padding: 4px 8px; font-size: 10.5px; font-weight: 800; cursor: pointer; }
     .chip.on { background: var(--gold); color: #161106; }
 
-    /* Jackpot Kabin (ZingPlay Tarzı Işıklı) */
-    .side-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; }
-    .cabinet {
-      background: linear-gradient(180deg, #2b1708, #120903);
-      padding: 16px 14px; border-radius: 28px; border: 2.5px solid var(--gold);
-      box-shadow: 0 22px 54px rgba(0,0,0,0.68), inset 0 0 28px rgba(246,196,69,0.2);
+    /* 3D Jackpot Kabin */
+    .jp-stage { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 13px; perspective: 900px; }
+    .cabinet-3d {
+      background: linear-gradient(180deg, #331a08, #140903);
+      padding: 16px 14px; border-radius: 30px; border: 2.5px solid var(--gold);
+      transform: rotateX(6deg);
+      box-shadow: 0 28px 64px rgba(0,0,0,0.75), inset 0 0 34px rgba(247,201,72,0.22);
       display: grid; gap: 10px;
     }
     .bulb-row { display: flex; justify-content: space-around; }
-    .bulb { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-2); box-shadow: 0 0 10px var(--gold); animation: blink 1.1s infinite alternate; }
-    .bulb:nth-child(even) { animation-delay: .55s; }
-    @keyframes blink { from { opacity: .35; } to { opacity: 1; } }
+    .bulb { width: 9px; height: 9px; border-radius: 50%; background: var(--gold-2); box-shadow: 0 0 12px var(--gold); animation: blink 1s infinite alternate; }
+    .bulb:nth-child(even) { animation-delay: .5s; }
+    @keyframes blink { from { opacity: .3; } to { opacity: 1; } }
     .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
     .slot {
-      height: 124px; border-radius: 17px;
-      background: radial-gradient(circle at 50% 22%, #3a2b12, #090603 82%);
-      display: grid; place-items: center; border: 1.5px solid rgba(246,196,69,0.35); overflow: hidden;
+      height: 126px; border-radius: 17px;
+      background: radial-gradient(circle at 50% 20%, #453112, #090603 82%);
+      display: grid; place-items: center; border: 1.5px solid rgba(247,201,72,0.38); overflow: hidden;
     }
-    .slot.spin svg { animation: rSpin .1s linear infinite; }
-    .slot.lock { border-color: var(--gold); box-shadow: 0 0 26px rgba(246,196,69,0.78); transform: scale(1.03); transition: transform .25s; }
-    .slot.near { border-color: #fb7185; box-shadow: 0 0 26px rgba(251,113,133,0.8); }
-    @keyframes rSpin { 0%{transform:translateY(-15px) scale(0.94)} 50%{transform:translateY(15px) scale(1.05)} 100%{transform:translateY(-15px) scale(0.94)} }
+    .slot.spin svg { animation: rSpin .095s linear infinite; filter: blur(0.6px); }
+    .slot.lock { border-color: var(--gold); box-shadow: 0 0 28px rgba(247,201,72,0.82); transform: scale(1.03); transition: transform .25s; }
+    .slot.near { border-color: #fb7185; box-shadow: 0 0 28px rgba(251,113,133,0.85); }
+    @keyframes rSpin { 0%{transform:translateY(-17px) scale(0.94)} 50%{transform:translateY(17px) scale(1.05)} 100%{transform:translateY(-17px) scale(0.94)} }
 
-    /* Batak Koz Mini */
-    .koz-hand { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; }
-    .dice-box { display: flex; justify-content: center; gap: 18px; padding: 10px 0; }
-    .die { width: 86px; height: 86px; border-radius: 20px; background: linear-gradient(145deg, #fffdf7, #e2e8f0); color: #0f172a; display: grid; place-items: center; font-size: 40px; font-weight: 1000; box-shadow: 0 14px 30px rgba(0,0,0,0.5); transition: transform .35s; }
-    .die.roll { transform: rotate(360deg) scale(1.08); }
-
+    .quest-box { padding: 11px 12px; display: grid; gap: 6px; }
+    .quest-row { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; background: rgba(255,255,255,0.05); padding: 7px 10px; border-radius: 12px; }
     .btn { border: 0; border-radius: 13px; padding: 11px 14px; font-weight: 900; cursor: pointer; font-size: 13px; }
-    .btn-gold { background: linear-gradient(135deg, #fff4c4, var(--gold), #b4710c); color: #191003; box-shadow: 0 10px 24px rgba(246,196,69,0.25); }
+    .btn-gold { background: linear-gradient(135deg, #fff5c8, var(--gold), #b4710c); color: #191003; box-shadow: 0 10px 24px rgba(247,201,72,0.28); }
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid var(--line); }
     .btn-sm { padding: 6px 10px; font-size: 11.5px; border-radius: 10px; }
     select, input[type="range"] { width: 100%; accent-color: var(--gold); }
-    select { background: rgba(0,0,0,0.55); color: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 700; }
-    .note { font-size: 11px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.38); padding: 9px 11px; border-radius: 12px; }
+    select { background: rgba(0,0,0,0.58); color: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px; font-weight: 700; }
+    .note { font-size: 11px; color: var(--muted); line-height: 1.5; background: rgba(0,0,0,0.4); padding: 9px 11px; border-radius: 12px; }
+
+    /* El Sonu Özet Modal */
+    .modal-bg { position: fixed; inset: 0; z-index: 105; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 14px; }
+    .modal-bg.open { display: flex; }
+    .modal { width: 100%; max-width: 420px; padding: 18px; display: grid; gap: 10px; }
   </style>
 </head>
 <body data-bg="zumrut">
-  <div class="bg"></div>
+  <div class="bg-3d"></div>
   <canvas id="fxCanvas"></canvas>
   <div id="flyLayer"></div>
   <div class="pisti-stamp" id="pistiStamp">PİŞTİ +10</div>
@@ -205,12 +218,12 @@
   <!-- Splash -->
   <section id="splash">
     <div class="card back" data-back="lattice" style="width:76px;height:112px;"></div>
-    <h2 style="margin:0;font-size:28px;">ZINGPİŞTİ CLUB</h2>
+    <h2 style="margin:0;font-size:29px;">ZINGPİŞTİ 3D</h2>
     <div class="loader"><i id="loadBar"></i></div>
     <button class="btn btn-gold" id="enterLobbyBtn" style="display:none;">Kulübe Gir</button>
   </section>
 
-  <!-- 1. ANA LOBİ -->
+  <!-- 1. LOBİ -->
   <section id="lobbyScreen" class="screen">
     <header class="hud panel">
       <div class="prof">
@@ -227,29 +240,21 @@
     <div class="lobby-body">
       <div class="club-hero">
         <div>
-          <div class="badge-live" style="display:inline-block;margin-bottom:5px;">TÜRK KART KULÜBÜ</div>
-          <h1>Çayına Pişti Masası</h1>
-          <div class="sub">ZingPlay esintili masalar, koz düellosu ve 1000x Jackpot.</div>
+          <div class="badge" style="display:inline-block;margin-bottom:5px;">3D KULÜP MASASI</div>
+          <h1>ZingPişti 3D</h1>
+          <div class="sub">Gerçek Pişti puanlaması, kanıtlı alma sahnesi ve Royal Jackpot.</div>
         </div>
       </div>
 
-      <div class="games-grid">
-        <button class="game-tile featured" id="goPistiBtn">
-          <span class="pill-hot">ANA MASA</span>
-          <b>♠ Pişti Salon</b>
-          <span>Ağır alma animasyonu, kart sayacı ve %93 Zor Bot.</span>
+      <div class="lobby-grid">
+        <button class="lobby-card hero-play" id="goPistiBtn">
+          <span class="pill-tag">3D MASA</span>
+          <b>♠ Pişti Kulübü</b>
+          <span>4 el dağıtım, kart sayacı, son yer kuralı ve %93 Zor Bot.</span>
         </button>
-        <button class="game-tile" id="goJpBtn">
+        <button class="lobby-card" id="goJpBtn" style="grid-column:span 2;">
           <b>✦ Royal Jackpot</b>
-          <span>Işıklı kabin, 2x ≈ %40, 1000x tavan.</span>
-        </button>
-        <button class="game-tile" id="goKozBtn">
-          <b>🂡 Koz Kapmaca</b>
-          <span>ZingPlay Batak esintili tek el koz düellosu.</span>
-        </button>
-        <button class="game-tile" id="goDiceBtn" style="grid-column:span 2;">
-          <b>🎲 Çay Zar Düellosu</b>
-          <span>2–6 (2x), 7 (5x), 8–12 (2x) hızlı masa.</span>
+          <span>Kademeli frenli 3D kabin • Külçe 2x ≈ %40 • Taç 1000x.</span>
         </button>
       </div>
 
@@ -269,14 +274,14 @@
           <select id="lBack"><option value="lattice">Kafes</option><option value="tile">Çini</option><option value="diamond">Elmas</option></select>
           <select id="lDiff"><option value="easy">Kolay %30</option><option value="medium" selected>Orta %60</option><option value="hard">Zor %93</option></select>
         </div>
-        <label class="sub">Ses: <span id="lVolTxt">90%</span><input type="range" id="lVol" min="0" max="100" value="90" /></label>
+        <label class="sub">Ses: <span id="lVolTxt">92%</span><input type="range" id="lVol" min="0" max="100" value="92" /></label>
       </div>
     </div>
 
     <button class="btn btn-ghost btn-sm" id="resetAllBtn">Profili Sıfırla (250.000)</button>
   </section>
 
-  <!-- 2. PİŞTİ -->
+  <!-- 2. 3D PİŞTİ MASASI -->
   <main id="pistiScreen" class="screen">
     <header class="hud panel">
       <div class="prof">
@@ -292,28 +297,40 @@
       </div>
     </header>
 
-    <section class="stage">
+    <section class="table-3d" id="table3d">
       <div class="bot-row" id="botRow"></div>
       <div class="info-strip">
         <span class="tag" id="botTag">Bot %60</span>
         <span class="tag" id="capTag">Sen: 0 | Bot: 0</span>
-        <span class="tag" id="memTag">Atılan: 0/52</span>
+        <span class="tag" id="memTag">Deste: 52 • Atılan: 0</span>
+        <span class="tag" id="pistiCnt">Pişti: 0</span>
       </div>
+
       <div class="rail-l">
-        <button class="deck-btn" id="deckBtn"><div class="card back" data-back="lattice" style="width:54px;height:78px;"></div><div class="deck-num" id="deckNum">52</div></button>
+        <button class="deck-btn" id="deckBtn" title="Yeni El">
+          <div class="card back" data-back="lattice" style="width:54px;height:78px;"></div>
+          <div class="deck-num" id="deckNum">52</div>
+        </button>
         <button class="icon-btn" id="pRefill" style="width:54px;height:28px;">+25K</button>
       </div>
-      <div class="pile-box" id="pileBox"><div class="callout" id="callout">BOT ALDI</div><div class="pile-empty">Yer Boş</div></div>
+
+      <div class="pile-3d" id="pileBox">
+        <div class="callout" id="callout">BOT ALDI</div>
+        <div class="pile-empty">Yer Boş</div>
+      </div>
+
       <div class="rail-r">
         <button class="icon-btn" data-nav="jpScreen">✦<br/>SLOT</button>
-        <button class="icon-btn" data-nav="kozScreen">🂡<br/>KOZ</button>
         <button class="icon-btn" id="tempoBtn">⚡<br/><span id="tempoLbl">SALON</span></button>
+        <button class="icon-btn" id="voiceBtn">🔊<br/><span id="voiceLbl">SES</span></button>
       </div>
+
       <div class="status-bar" id="pStatus">Hazır</div>
     </section>
 
     <section class="dock">
       <div class="hand" id="handRow"></div>
+      <div class="history-bar" id="histBar">Geçmiş: -</div>
       <div class="dock-foot">
         <div class="chips">
           <button class="chip" data-b="1000">1K</button>
@@ -326,7 +343,7 @@
     </section>
   </main>
 
-  <!-- 3. ROYAL JACKPOT -->
+  <!-- 3. 3D ROYAL JACKPOT -->
   <section id="jpScreen" class="screen">
     <header class="hud panel">
       <div class="prof">
@@ -335,15 +352,16 @@
       </div>
       <button class="btn btn-ghost btn-sm" data-nav="pistiScreen">♠ Pişti</button>
     </header>
-    <div class="side-stage">
-      <div class="cabinet">
+
+    <div class="jp-stage">
+      <div class="cabinet-3d">
         <div class="bulb-row"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
         <div class="slots">
           <div class="slot" id="s0"></div><div class="slot" id="s1"></div><div class="slot" id="s2"></div>
         </div>
         <div class="bulb-row"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
       </div>
-      <div class="status-bar" id="jpMsg" style="max-width:100%;">Külçe 2x ≈ %40 • Ağır yavaşlayan makaralar</div>
+      <div class="status-bar" id="jpMsg" style="max-width:100%;">Külçe 2x ≈ %40 • Ağır yavaşlayan 3D makaralar</div>
       <div class="panel" style="padding:13px;display:grid;gap:9px;">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
           <select id="jpBet">
@@ -357,70 +375,37 @@
     </div>
   </section>
 
-  <!-- 4. KOZ KAPMACA (ZINGPLAY BATAK ESİNTİLİ) -->
-  <section id="kozScreen" class="screen">
-    <header class="hud panel">
-      <div class="prof">
-        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobi</button>
-        <div><div class="bal" id="kBal">250.000</div><div class="sub" id="kMeta">Koz: ♠ • El: 0-0</div></div>
-      </div>
-      <button class="btn btn-gold btn-sm" id="kozNewBtn">Yeni El</button>
-    </header>
-    <div class="side-stage">
-      <div class="status-bar" id="kozMsg" style="max-width:100%;">Koz rengine göre el kap (Bahis: 20.000)</div>
-      <div class="panel" style="padding:14px;display:grid;gap:12px;">
-        <div class="koz-hand" id="kozHand"></div>
-      </div>
+  <!-- El Sonu Özet Modal -->
+  <div class="modal-bg" id="endModal">
+    <div class="modal panel">
+      <strong id="endTitle" style="font-size:18px;color:var(--gold-2);">El Sonu</strong>
+      <div class="note" id="endBody"></div>
+      <button class="btn btn-gold" id="endNextBtn">Yeni El Dağıt</button>
     </div>
-  </section>
-
-  <!-- 5. ÇAY ZAR DÜELLOSU -->
-  <section id="diceScreen" class="screen">
-    <header class="hud panel">
-      <div class="prof">
-        <button class="btn btn-ghost btn-sm" data-nav="lobbyScreen">← Lobi</button>
-        <div><div class="bal" id="dBal">250.000</div><div class="sub">Çift Zar Düellosu</div></div>
-      </div>
-      <select id="diceBet" style="width:auto;">
-        <option value="5000">5.000</option><option value="15000" selected>15.000</option><option value="50000">50.000</option>
-      </select>
-    </header>
-    <div class="side-stage">
-      <div class="dice-box">
-        <div class="die" id="dieA">🎲</div>
-        <div class="die" id="dieB">🎲</div>
-      </div>
-      <div class="status-bar" id="diceMsg" style="max-width:100%;">Tahminini seç ve zarları salla!</div>
-      <div class="panel" style="padding:13px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
-        <button class="btn btn-ghost" data-pick="low">2–6 (2x)</button>
-        <button class="btn btn-gold" data-pick="seven">7 (5x)</button>
-        <button class="btn btn-ghost" data-pick="high">8–12 (2x)</button>
-      </div>
-    </div>
-  </section>
+  </div>
 
   <script>
-    const KEY = "zingpisti_club_v6";
+    const KEY = "zingpisti_3d_v7";
     const SUITS = ["♠","♥","♦","♣"], RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
     const SKILL = { easy: 0.30, medium: 0.60, hard: 0.93 };
 
     const JP_ICONS = [
-      { id: "ingot", name: "Külçe", mult: 2, svg: `<svg width="78" height="78" viewBox="0 0 64 64"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff8d6"/><stop offset="50%" stop-color="#f6c445"/><stop offset="100%" stop-color="#7c4503"/></linearGradient></defs><polygon points="14,43 24,17 40,17 50,43" fill="url(#ig)" stroke="#fff" stroke-width="1.8"/><rect x="9" y="43" width="46" height="9" rx="3" fill="#b46b0a"/></svg>` },
-      { id: "ruby", name: "Yakut", mult: 5, svg: `<svg width="78" height="78" viewBox="0 0 64 64"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><polygon points="32,6 56,24 32,58 8,24" fill="url(#rb)" stroke="#ffe4e6" stroke-width="2.2"/></svg>` },
-      { id: "bell", name: "Çan", mult: 15, svg: `<svg width="78" height="78" viewBox="0 0 64 64"><path d="M32 7a17 17 0 0 0-17 17c0 13-5 17-8 20h50c-3-3-8-7-8-20A17 17 0 0 0 32 7Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.2"/><circle cx="32" cy="53" r="5.5" fill="#fef08a"/></svg>` },
-      { id: "gem", name: "Elmas", mult: 100, svg: `<svg width="78" height="78" viewBox="0 0 64 64"><polygon points="17,14 47,14 58,28 32,56 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/><polygon points="17,14 32,28 47,14" fill="#e0f2fe" opacity="0.75"/></svg>` },
-      { id: "crown", name: "Taç", mult: 1000, svg: `<svg width="78" height="78" viewBox="0 0 64 64"><path d="M8 47L13 17l14 14 5-20 5 20 14-14 5 30H8Z" fill="#facc15" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="50" width="46" height="6" rx="2.5" fill="#ca8a04"/></svg>` }
+      { id: "ingot", name: "Külçe", mult: 2, svg: `<svg width="80" height="80" viewBox="0 0 64 64"><defs><linearGradient id="ig" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff9db"/><stop offset="50%" stop-color="#f7c948"/><stop offset="100%" stop-color="#7c4503"/></linearGradient></defs><polygon points="14,43 24,17 40,17 50,43" fill="url(#ig)" stroke="#fff" stroke-width="1.8"/><rect x="9" y="43" width="46" height="9" rx="3" fill="#b46b0a"/></svg>` },
+      { id: "ruby", name: "Yakut", mult: 5, svg: `<svg width="80" height="80" viewBox="0 0 64 64"><defs><linearGradient id="rb" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#be123c"/></linearGradient></defs><polygon points="32,6 56,24 32,58 8,24" fill="url(#rb)" stroke="#ffe4e6" stroke-width="2.2"/></svg>` },
+      { id: "bell", name: "Çan", mult: 15, svg: `<svg width="80" height="80" viewBox="0 0 64 64"><path d="M32 7a17 17 0 0 0-17 17c0 13-5 17-8 20h50c-3-3-8-7-8-20A17 17 0 0 0 32 7Z" fill="#fbbf24" stroke="#fffbeb" stroke-width="2.2"/><circle cx="32" cy="53" r="5.5" fill="#fef08a"/></svg>` },
+      { id: "gem", name: "Elmas", mult: 100, svg: `<svg width="80" height="80" viewBox="0 0 64 64"><polygon points="17,14 47,14 58,28 32,56 6,28" fill="#38bdf8" stroke="#f0f9ff" stroke-width="2.2"/><polygon points="17,14 32,28 47,14" fill="#e0f2fe" opacity="0.75"/></svg>` },
+      { id: "crown", name: "Taç", mult: 1000, svg: `<svg width="80" height="80" viewBox="0 0 64 64"><path d="M8 47L13 17l14 14 5-20 5 20 14-14 5 30H8Z" fill="#facc15" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/><rect x="9" y="50" width="46" height="6" rx="2.5" fill="#ca8a04"/></svg>` }
     ];
 
-    let prof = loadProf(), st = null, koz = null, busy = false, spinning = false;
-    function defProf() { return { balance: 250000, bet: 15000, bg: "zumrut", back: "lattice", diff: "medium", tempo: "salon", vol: 0.9, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, spins: 0, bestJp: 0, dailyDay: "", qClaimed: [false,false,false] }; }
+    let prof = loadProf(), st = null, busy = false, spinning = false;
+    function defProf() { return { balance: 250000, bet: 15000, bg: "zumrut", back: "lattice", diff: "medium", tempo: "salon", vol: 0.92, voice: true, streak: 0, xp: 0, games: 0, wins: 0, pistis: 0, spins: 0, bestJp: 0, dailyDay: "", qClaimed: [false,false,false] }; }
     function loadProf() { try { return { ...defProf(), ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return defProf(); } }
     function saveProf() { localStorage.setItem(KEY, JSON.stringify(prof)); }
     const fmt = n => Math.floor(n).toLocaleString("tr-TR");
     const wait = ms => new Promise(r => setTimeout(r, ms));
-    const scale = () => (prof.tempo === "cinematic" ? 1.32 : 1);
+    const scale = () => (prof.tempo === "cinematic" ? 1.35 : 1);
 
-    // Tok & Heyecanlı Web Audio Motoru
+    // Yenilenmiş Web Audio Ses Motoru
     let actx = null;
     function audio() {
       if (prof.vol <= 0) return null;
@@ -438,7 +423,7 @@
       g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + dur);
       o.connect(g); g.connect(c.destination); o.start(c.currentTime + delay); o.stop(c.currentTime + delay + dur + 0.03);
     }
-    function hish(dur = 0.09, freq = 2200, peak = 0.24) {
+    function hish(dur = 0.09, freq = 2300, peak = 0.25) {
       const c = audio(); if (!c) return;
       const len = Math.floor(c.sampleRate * dur), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
       for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
@@ -447,16 +432,20 @@
       const g = c.createGain(); g.gain.setValueAtTime(peak * prof.vol, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
       s.connect(fl); fl.connect(g); g.connect(c.destination); s.start();
     }
+    function speak(txt) {
+      if (!prof.voice || prof.vol <= 0 || !("speechSynthesis" in window)) return;
+      try { const u = new SpeechSynthesisUtterance(txt); u.lang = "tr-TR"; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+    }
     const sfx = {
-      card: () => { hish(0.08, 2250, 0.22); tone(190, "triangle", 0.08, 0.12, 0.01, 88); },
-      coin: () => { [1318, 1760, 2349].forEach((f, i) => tone(f, "sine", 0.22, 0.1, i * 0.055)); },
-      cap: () => { hish(0.14, 1350, 0.24); tone(440, "triangle", 0.18, 0.14, 0); tone(554.37, "triangle", 0.2, 0.14, 0.08); tone(659.25, "sine", 0.28, 0.14, 0.16); },
-      pisti: () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, "triangle", 0.36, 0.16, i * 0.08)),
-      tick: () => tone(290 + Math.random() * 65, "triangle", 0.035, 0.065),
-      stop: i => { tone(180 + i * 110, "sawtooth", 0.14, 0.09, 0, 95); tone(360 + i * 140, "sine", 0.22, 0.16, 0.02); },
+      card: () => { hish(0.085, 2300, 0.24); tone(185, "triangle", 0.09, 0.13, 0.01, 82); },
+      coin: () => { [1318, 1760, 2349, 2637].forEach((f, i) => tone(f, "sine", 0.24, 0.11, i * 0.055)); },
+      cap: () => { hish(0.14, 1400, 0.24); tone(440, "triangle", 0.19, 0.14, 0); tone(554.37, "triangle", 0.22, 0.14, 0.08); tone(659.25, "sine", 0.3, 0.15, 0.16); },
+      pisti: () => { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, "triangle", 0.38, 0.17, i * 0.08)); speak("Pişti!"); },
+      tick: () => tone(310 + Math.random() * 70, "triangle", 0.036, 0.07),
+      stop: i => { tone(175 + i * 115, "sawtooth", 0.14, 0.09, 0, 90); tone(390 + i * 150, "sine", 0.24, 0.17, 0.02); },
       jpWin: () => {
-        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, "triangle", 0.42, 0.16, i * 0.085));
-        for (let k = 0; k < 7; k++) tone(1800 + k * 210, "sine", 0.16, 0.08, 0.25 + k * 0.07);
+        [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => tone(f, "triangle", 0.44, 0.17, i * 0.085));
+        for (let k = 0; k < 8; k++) tone(1850 + k * 220, "sine", 0.18, 0.09, 0.25 + k * 0.07);
       }
     };
 
@@ -464,8 +453,8 @@
     const fx = document.getElementById("fxCanvas"), fxc = fx.getContext("2d"), parts = [];
     const fit = () => { fx.width = innerWidth; fx.height = innerHeight; };
     addEventListener("resize", fit); fit();
-    function burst(n = 95) {
-      for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 140, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 2.5, g: 0.34, s: Math.random() * 7 + 4, life: 1, c: i % 2 ? "#f6c445" : "#fff2be" });
+    function burst(n = 110) {
+      for (let i = 0; i < n; i++) parts.push({ x: innerWidth / 2 + (Math.random() - 0.5) * 150, y: innerHeight * 0.42, vx: (Math.random() - 0.5) * 12, vy: -Math.random() * 11 - 2.5, g: 0.34, s: Math.random() * 7 + 4, life: 1, c: i % 2 ? "#f7c948" : "#fff4c2" });
     }
     (function loop() {
       fxc.clearRect(0, 0, fx.width, fx.height);
@@ -477,6 +466,7 @@
       requestAnimationFrame(loop);
     })();
 
+    // Kart & Deste
     function cardEl(c, back = false, match = false) {
       const el = document.createElement("div");
       if (back) { el.className = "card back"; el.dataset.back = prof.back; return el; }
@@ -485,7 +475,7 @@
       el.innerHTML = `<div class="c-row"><span>${c.r}</span><span>${c.s}</span></div><div class="c-mid">${c.s}</div><div class="c-row b"><span>${c.r}</span><span>${c.s}</span></div>`;
       return el;
     }
-    function fly(fromR, toR, c, back = false, dur = 380) {
+    function fly(fromR, toR, c, back = false, dur = 390) {
       if (!fromR || !toR) return;
       const el = cardEl(c, back);
       el.style.position = "fixed"; el.style.left = `${fromR.left}px`; el.style.top = `${fromR.top}px`;
@@ -504,12 +494,19 @@
     const canCap = (c, top) => Boolean(top && (c.r === "J" || c.r === top.r));
     function clampBet() { if (prof.balance < prof.bet) prof.bet = [50000,15000,5000,1000].find(v => v <= prof.balance) || 0; }
 
+    function scoreBreakdown(cap, pisti, doublePisti, isMost) {
+      const cardsPts = cap.reduce((s, c) => s + pts(c), 0);
+      const pistiPts = pisti * 10 + doublePisti * 10;
+      const majority = isMost ? 3 : 0;
+      return { cardsPts, pistiPts, majority, total: cardsPts + pistiPts + majority };
+    }
+
     async function dealGame() {
       if (busy) return;
       busy = true; clampBet();
       const bet = Math.min(prof.bet, Math.max(0, prof.balance));
       prof.balance -= bet; saveProf();
-      st = { bet, deck: makeDeck(), seen: 0, pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, lastCap: null, turn: "player", over: false, winIdx: -1, lastMove: "-", msg: "Kartlar dağıtılıyor..." };
+      st = { bet, deck: makeDeck(), seen: 0, pile: [], bHand: [], pHand: [], pCap: [], bCap: [], pPisti: 0, bPisti: 0, pDouble: 0, bDouble: 0, lastCap: null, turn: "player", over: false, winIdx: -1, lastMove: "-", hist: [], msg: "Kartlar dağıtılıyor..." };
       render();
       const dR = document.getElementById("deckBtn").getBoundingClientRect(), pR = document.getElementById("pileBox").getBoundingClientRect(), bR = document.getElementById("botRow").getBoundingClientRect(), hR = document.getElementById("handRow").getBoundingClientRect();
       const step = Math.round(130 * scale());
@@ -525,23 +522,38 @@
     async function applyMove(card, actor) {
       const top = st.pile[st.pile.length - 1], wasSingle = st.pile.length === 1;
       st.pile.push({ ...card, dx: (Math.random() * 14 - 7).toFixed(1), dy: (Math.random() * 10 - 5).toFixed(1), rot: (Math.random() * 18 - 9).toFixed(1) });
-      st.seen++; st.winIdx = -1; st.lastMove = `${actor === "player" ? "Sen" : "Bot"}: ${card.r}${card.s}`; sfx.card(); render();
+      st.seen++; st.winIdx = -1;
+      const moveTxt = `${actor === "player" ? "Sen" : "Bot"}:${card.r}${card.s}`;
+      st.lastMove = moveTxt; st.hist = [moveTxt, ...st.hist].slice(0, 5);
+      sfx.card(); render();
+
       if (canCap(card, top)) {
         st.winIdx = st.pile.length - 1;
         const label = `${actor === "player" ? "SEN ALDIN" : "BOT ALDI"}: ${card.r}${card.s}`;
         st.msg = label; const call = document.getElementById("callout"); call.textContent = label; call.classList.add("show"); render();
         await wait(Math.round(1150 * scale())); call.classList.remove("show");
-        const taken = st.pile.splice(0), isPisti = wasSingle && card.r !== "J";
+        const taken = st.pile.splice(0), isPisti = wasSingle && card.r !== "J", isDouble = wasSingle && card.r === "J";
         const target = (actor === "player" ? document.getElementById("handRow") : document.getElementById("botRow")).getBoundingClientRect();
         const pR = document.getElementById("pileBox").getBoundingClientRect();
         taken.slice(-3).forEach((tc, i) => setTimeout(() => fly(pR, target, tc, true, 410), i * 65));
         if (actor === "player") {
           st.pCap.push(...taken); st.lastCap = "player";
-          if (isPisti) { st.pPisti++; prof.pistis++; prof.xp += 40; sfx.pisti(); burst(105); const b = document.getElementById("pistiStamp"); b.classList.add("show"); setTimeout(() => b.classList.remove("show"), 1300); st.msg = `PİŞTİ! ${card.r}${card.s} (+10)`; }
-          else { prof.xp += 12; sfx.cap(); st.msg = `${card.r}${card.s} ile ${taken.length} kart aldın.`; }
-        } else { st.bCap.push(...taken); st.lastCap = "bot"; if (isPisti) st.bPisti++; sfx.cap(); st.msg = `Bot ${card.r}${card.s} ile ${taken.length} kart aldı.`; }
-        st.winIdx = -1; saveProf(); render(); await wait(Math.round(360 * scale()));
-      } else { st.msg = actor === "player" ? `${card.r}${card.s} üstüne indi.` : `Bot ${card.r}${card.s} attı.`; render(); }
+          if (isPisti || isDouble) {
+            if (isDouble) st.pDouble++; else st.pPisti++;
+            prof.pistis++; prof.xp += 40; sfx.pisti(); burst(115);
+            const stamp = document.getElementById("pistiStamp"), tbl = document.getElementById("table3d");
+            stamp.textContent = isDouble ? "VALE PİŞTİ +20" : "PİŞTİ +10";
+            stamp.classList.add("show"); tbl.classList.add("shake");
+            setTimeout(() => { stamp.classList.remove("show"); tbl.classList.remove("shake"); }, 1350);
+            st.msg = `${stamp.textContent}! ${card.r}${card.s} ile süpürdün.`;
+          } else { prof.xp += 12; sfx.cap(); st.msg = `${card.r}${card.s} ile ${taken.length} kart aldın.`; }
+        } else {
+          st.bCap.push(...taken); st.lastCap = "bot";
+          if (isPisti) st.bPisti++; if (isDouble) st.bDouble++;
+          sfx.cap(); st.msg = `Bot ${card.r}${card.s} ile ${taken.length} kart aldı.`;
+        }
+        st.winIdx = -1; saveProf(); render(); await wait(Math.round(380 * scale()));
+      } else { st.msg = actor === "player" ? `${card.r}${card.s} masaya indi.` : `Bot ${card.r}${card.s} attı.`; render(); }
     }
 
     function botPick() {
@@ -565,64 +577,37 @@
       } else {
         if (st.pile.length && st.lastCap) { (st.lastCap === "player" ? st.pCap : st.bCap).push(...st.pile); st.pile = []; }
         st.over = true; prof.games++;
-        const pTot = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10 + (st.pCap.length > st.bCap.length ? 3 : 0);
-        const bTot = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10 + (st.bCap.length > st.pCap.length ? 3 : 0);
-        if (pTot > bTot) { const w = st.bet * 2; prof.balance += w; prof.streak++; prof.wins++; prof.xp += 65; sfx.jpWin(); burst(120); st.msg = `Kazandın ${pTot}-${bTot} (+${fmt(w)})`; }
-        else if (pTot === bTot) { prof.balance += st.bet; st.msg = `Berabere ${pTot}-${bTot}`; }
-        else { prof.streak = 0; st.msg = `Bot kazandı ${bTot}-${pTot} • Desteye bas`; }
+        const pMost = st.pCap.length > st.bCap.length, bMost = st.bCap.length > st.pCap.length;
+        const pB = scoreBreakdown(st.pCap, st.pPisti, st.pDouble, pMost);
+        const bB = scoreBreakdown(st.bCap, st.bPisti, st.bDouble, bMost);
+        let title = "Berabere", prize = st.bet;
+        if (pB.total > bB.total) { prize = st.bet * 2; prof.balance += prize; prof.streak++; prof.wins++; prof.xp += 65; sfx.jpWin(); burst(130); title = `Kazandın! (+${fmt(prize)})`; }
+        else if (pB.total === bB.total) { prof.balance += prize; }
+        else { prof.streak = 0; prize = 0; title = "Bot Kazandı"; }
+        st.msg = `${title} • ${pB.total}-${bB.total}`;
         saveProf();
+        document.getElementById("endTitle").textContent = title;
+        document.getElementById("endBody").innerHTML = `<b>Sen:</b> ${pB.total} (Kart:${pB.cardsPts}, Pişti:${pB.pistiPts}, Fazla:${pB.majority})<br/><b>Bot:</b> ${bB.total} (Kart:${bB.cardsPts}, Pişti:${bB.pistiPts}, Fazla:${bB.majority})`;
+        document.getElementById("endModal").classList.add("open");
       }
     }
 
     async function playMine(idx, btn) {
       if (busy || !st || st.over || st.turn !== "player") return;
       busy = true; const c = st.pHand[idx];
-      fly(btn.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), c, false, Math.round(380 * scale()));
+      fly(btn.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), c, false, Math.round(390 * scale()));
       st.pHand.splice(idx, 1); await applyMove(c, "player"); st.turn = "bot"; render();
       await wait(Math.round(1150 * scale()));
       if (!st.over) {
         if (!st.bHand.length) await checkEnd();
         if (!st.over && st.bHand.length) {
           const bc = botPick(); const bEl = document.querySelector("#botRow .card");
-          fly(bEl?.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), bc, true, Math.round(400 * scale()));
+          fly(bEl?.getBoundingClientRect(), document.getElementById("pileBox").getBoundingClientRect(), bc, true, Math.round(410 * scale()));
           st.bHand.splice(st.bHand.indexOf(bc), 1); await applyMove(bc, "bot"); await checkEnd();
         }
         st.turn = "player";
       }
       busy = false; render();
-    }
-
-    // Koz Kapmaca (Batak esintili)
-    function newKoz() {
-      const d = makeDeck();
-      koz = { trump: SUITS[Math.floor(Math.random() * 4)], hand: d.slice(0, 6), pWins: 0, bWins: 0, msg: "Bir kart oyna, koz en güçlüdür." };
-      renderKoz();
-    }
-    function renderKoz() {
-      document.getElementById("kBal").textContent = fmt(prof.balance);
-      if (!koz) return;
-      document.getElementById("kMeta").textContent = `Koz: ${koz.trump} • El: ${koz.pWins}-${koz.bWins}`;
-      document.getElementById("kozMsg").textContent = koz.msg;
-      const box = document.getElementById("kozHand"); box.innerHTML = "";
-      koz.hand.forEach((c, i) => {
-        const b = document.createElement("button"); b.className = "card-btn";
-        b.appendChild(cardEl(c, false, c.s === koz.trump));
-        b.onclick = () => {
-          const botC = { s: SUITS[Math.floor(Math.random() * 4)], r: RANKS[Math.floor(Math.random() * 13)] };
-          const rankVal = r => RANKS.indexOf(r);
-          const pWin = (c.s === koz.trump && botC.s !== koz.trump) || (c.s === botC.s && rankVal(c.r) >= rankVal(botC.r));
-          koz.hand.splice(i, 1); sfx.card();
-          if (pWin) { koz.pWins++; koz.msg = `Sen ${c.r}${c.s} vs Bot ${botC.r}${botC.s} — Eli aldın!`; }
-          else { koz.bWins++; koz.msg = `Sen ${c.r}${c.s} vs Bot ${botC.r}${botC.s} — Bot aldı.`; }
-          if (!koz.hand.length) {
-            if (koz.pWins >= koz.bWins) { prof.balance += 40000; prof.wins++; prof.xp += 50; sfx.jpWin(); burst(90); koz.msg = `Koz elini kazandın! +40.000`; }
-            else { koz.msg = `Koz elini bot aldı. Yeni Ele bas.`; }
-            saveProf();
-          }
-          renderKoz();
-        };
-        box.appendChild(b);
-      });
     }
 
     function render() {
@@ -642,20 +627,21 @@
       document.getElementById("questProg").textContent = `${prof.qClaimed.filter(Boolean).length}/3`;
       document.getElementById("jBal").textContent = fmt(prof.balance);
       document.getElementById("jBest").textContent = `En İyi: ${fmt(prof.bestJp)}`;
-      document.getElementById("dBal").textContent = fmt(prof.balance);
       document.getElementById("pBal").textContent = fmt(prof.balance);
       document.getElementById("pSub").textContent = `Bahis: ${fmt(prof.bet)} • Seri ${prof.streak}x`;
       document.getElementById("botTag").textContent = `Bot %${Math.round(SKILL[prof.diff] * 100)}`;
       document.getElementById("tempoLbl").textContent = prof.tempo === "cinematic" ? "SİNEMA" : "SALON";
+      document.getElementById("voiceLbl").textContent = prof.voice ? "SES" : "SESSİZ";
       document.querySelectorAll(".chip").forEach(ch => ch.classList.toggle("on", Number(ch.dataset.b) === prof.bet));
-      renderKoz();
       if (!st) return;
 
       document.getElementById("deckNum").textContent = st.deck.length;
-      document.getElementById("pSc").textContent = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10;
-      document.getElementById("bSc").textContent = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10;
+      document.getElementById("pSc").textContent = st.pCap.reduce((s, c) => s + pts(c), 0) + st.pPisti * 10 + st.pDouble * 20;
+      document.getElementById("bSc").textContent = st.bCap.reduce((s, c) => s + pts(c), 0) + st.bPisti * 10 + st.bDouble * 20;
       document.getElementById("capTag").textContent = `Sen: ${st.pCap.length} | Bot: ${st.bCap.length}`;
-      document.getElementById("memTag").textContent = `Atılan: ${Math.min(52, st.seen)}/52`;
+      document.getElementById("memTag").textContent = `Deste: ${st.deck.length} • Atılan: ${Math.min(52, st.seen)}`;
+      document.getElementById("pistiCnt").textContent = `Pişti: ${st.pPisti + st.pDouble}`;
+      document.getElementById("histBar").textContent = `Geçmiş: ${st.hist.length ? st.hist.join(" → ") : "-"}`;
       document.getElementById("lastMove").textContent = `Son: ${st.lastMove}`;
       document.getElementById("pStatus").textContent = st.msg;
 
@@ -678,7 +664,7 @@
       });
     }
 
-    // Jackpot: 2x ≈ %40 + yavaş kademeli fren
+    // 3D Jackpot
     function rollSlot() {
       const r = Math.random() * 100;
       if (r < 40) return JP_ICONS[0]; if (r < 56) return JP_ICONS[1]; if (r < 64) return JP_ICONS[2]; if (r < 66) return JP_ICONS[3]; if (r < 66.4) return JP_ICONS[4]; return null;
@@ -690,17 +676,17 @@
       if (prof.balance < bet) { document.getElementById("jpMsg").textContent = "Bakiye yetersiz."; return; }
       spinning = true; prof.balance -= bet; prof.spins++; saveProf(); render();
       const hit = rollSlot(), picks = hit ? [hit, hit, hit] : [JP_ICONS[0], JP_ICONS[1], JP_ICONS[2]].sort(() => Math.random() - 0.5);
-      const stops = [1500, 2950, 4600], wins = [0,1,2].map(i => document.getElementById(`s${i}`));
+      const stops = [1550, 3050, 4750], wins = [0,1,2].map(i => document.getElementById(`s${i}`));
       wins.forEach(w => { w.classList.remove("lock","near"); w.classList.add("spin"); });
       [0,1,2].forEach(i => {
-        let t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 80);
-        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 220); }, stops[i] - 800);
+        let t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 78);
+        setTimeout(() => { clearInterval(t); t = setInterval(() => { wins[i].innerHTML = JP_ICONS[Math.floor(Math.random() * JP_ICONS.length)].svg; sfx.tick(); }, 225); }, stops[i] - 820);
         setTimeout(() => {
           clearInterval(t); wins[i].classList.remove("spin"); wins[i].classList.add("lock"); wins[i].innerHTML = picks[i].svg; sfx.stop(i);
           if (i === 1 && picks[0].id === picks[1].id) { wins[0].classList.add("near"); wins[1].classList.add("near"); }
           if (i === 2) {
             const mult = hit ? Math.min(1000, hit.mult) : 0, win = bet * mult;
-            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.jpWin(); burst(140); document.getElementById("jpMsg").textContent = `${mult}x ${hit.name.toUpperCase()}! +${fmt(win)}`; }
+            if (win > 0) { prof.balance += win; prof.bestJp = Math.max(prof.bestJp, win); prof.xp += 80; sfx.jpWin(); burst(160); document.getElementById("jpMsg").textContent = `${mult}x ${hit.name.toUpperCase()}! +${fmt(win)}`; }
             else document.getElementById("jpMsg").textContent = "Bu tur gelmedi.";
             saveProf(); render(); spinning = false;
           }
@@ -708,34 +694,13 @@
       });
     };
 
-    // Zar
-    document.querySelectorAll("[data-pick]").forEach(btn => btn.onclick = async () => {
-      const bet = Number(document.getElementById("diceBet").value);
-      if (prof.balance < bet) { document.getElementById("diceMsg").textContent = "Bakiye yetersiz."; return; }
-      prof.balance -= bet; saveProf(); render();
-      const dA = document.getElementById("dieA"), dB = document.getElementById("dieB");
-      dA.classList.add("roll"); dB.classList.add("roll"); sfx.card(); await wait(420);
-      const a = 1 + Math.floor(Math.random() * 6), b = 1 + Math.floor(Math.random() * 6), sum = a + b;
-      const faces = ["⚀","⚁","⚂","⚃","⚄","⚅"];
-      dA.textContent = faces[a - 1]; dB.textContent = faces[b - 1];
-      dA.classList.remove("roll"); dB.classList.remove("roll");
-      const pick = btn.dataset.pick;
-      const won = (pick === "low" && sum <= 6) || (pick === "high" && sum >= 8) || (pick === "seven" && sum === 7);
-      const mult = pick === "seven" ? 5 : 2;
-      if (won) { prof.balance += bet * mult; prof.wins++; prof.xp += 45; sfx.jpWin(); burst(85); document.getElementById("diceMsg").textContent = `Toplam ${sum}! +${fmt(bet * mult)}`; }
-      else document.getElementById("diceMsg").textContent = `Toplam ${sum} — Kaçtı.`;
-      saveProf(); render();
-    });
-
     function nav(id) { document.querySelectorAll(".screen").forEach(s => s.classList.remove("active")); document.getElementById(id).classList.add("active"); render(); }
     document.querySelectorAll("[data-nav]").forEach(b => b.onclick = () => nav(b.dataset.nav));
     document.getElementById("goPistiBtn").onclick = () => { nav("pistiScreen"); if (!st || st.over) dealGame(); };
     document.getElementById("goJpBtn").onclick = () => nav("jpScreen");
-    document.getElementById("goKozBtn").onclick = () => { nav("kozScreen"); if (!koz || !koz.hand.length) newKoz(); };
-    document.getElementById("goDiceBtn").onclick = () => nav("diceScreen");
-    document.getElementById("kozNewBtn").onclick = newKoz;
+    document.getElementById("endNextBtn").onclick = () => { document.getElementById("endModal").classList.remove("open"); dealGame(); };
 
-    document.getElementById("dailyBtn").onclick = () => { const t = new Date().toISOString().slice(0,10); if (prof.dailyDay===t) return; prof.dailyDay=t; prof.balance+=50000; saveProf(); sfx.coin(); burst(60); render(); };
+    document.getElementById("dailyBtn").onclick = () => { const t = new Date().toISOString().slice(0,10); if (prof.dailyDay===t) return; prof.dailyDay=t; prof.balance+=50000; saveProf(); sfx.coin(); burst(65); render(); };
     const claimQ = (i, amt) => { if (prof.qClaimed[i]) return; prof.qClaimed[i]=true; prof.balance+=amt; saveProf(); sfx.coin(); render(); };
     document.getElementById("q1Btn").onclick = () => claimQ(0,20000);
     document.getElementById("q2Btn").onclick = () => claimQ(1,25000);
@@ -744,6 +709,7 @@
     document.getElementById("pRefill").onclick = () => { prof.balance += 25000; saveProf(); sfx.coin(); render(); };
     document.getElementById("deckBtn").onclick = () => dealGame();
     document.getElementById("tempoBtn").onclick = () => { prof.tempo = prof.tempo === "salon" ? "cinematic" : "salon"; saveProf(); render(); };
+    document.getElementById("voiceBtn").onclick = () => { prof.voice = !prof.voice; saveProf(); render(); };
 
     ["lBg","lBack","lDiff"].forEach(id => document.getElementById(id).value = prof[id === "lBg" ? "bg" : id === "lBack" ? "back" : "diff"]);
     document.getElementById("lVol").value = Math.round(prof.vol * 100);
